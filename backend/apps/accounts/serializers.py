@@ -1,0 +1,110 @@
+"""Serializers for accounts, authentication, addresses, and customer/staff management."""
+from django.contrib.auth.password_validation import validate_password
+from rest_framework import serializers
+
+from apps.accounts.models import Address, CustomerProfile, User, UserRole
+
+
+class UserSerializer(serializers.ModelSerializer):
+    """Public/authenticated user representation."""
+
+    class Meta:
+        model = User
+        fields = [
+            "id",
+            "phone",
+            "email",
+            "name",
+            "role",
+            "is_active",
+            "fcm_token",
+            "created_at",
+        ]
+        read_only_fields = ["id", "role", "is_active", "created_at"]
+
+
+class RegisterSerializer(serializers.Serializer):
+    phone = serializers.CharField(max_length=20)
+    email = serializers.EmailField(required=False, allow_blank=True, allow_null=True)
+    name = serializers.CharField(max_length=120)
+    password = serializers.CharField(write_only=True, min_length=8)
+
+    def validate_password(self, value: str) -> str:
+        validate_password(value)
+        return value
+
+
+class LoginSerializer(serializers.Serializer):
+    identifier = serializers.CharField(
+        help_text="Phone number or email address.",
+    )
+    password = serializers.CharField(write_only=True)
+
+
+class LogoutSerializer(serializers.Serializer):
+    refresh = serializers.CharField()
+
+
+class ChangePasswordSerializer(serializers.Serializer):
+    old_password = serializers.CharField(write_only=True)
+    new_password = serializers.CharField(write_only=True, min_length=8)
+
+    def validate_new_password(self, value: str) -> str:
+        validate_password(value)
+        return value
+
+
+class AddressSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Address
+        fields = [
+            "id",
+            "label",
+            "recipient_name",
+            "phone",
+            "line1",
+            "line2",
+            "city",
+            "state",
+            "pincode",
+            "is_default",
+            "created_at",
+        ]
+        read_only_fields = ["id", "created_at"]
+
+
+class CustomerProfileSerializer(serializers.ModelSerializer):
+    user = UserSerializer(read_only=True)
+
+    class Meta:
+        model = CustomerProfile
+        fields = ["id", "user", "total_orders", "total_spent", "gstin", "notes", "created_at"]
+
+
+class StaffManageSerializer(serializers.ModelSerializer):
+    password = serializers.CharField(write_only=True, required=False, min_length=8)
+
+    class Meta:
+        model = User
+        fields = ["id", "phone", "email", "name", "role", "is_active", "password", "created_at"]
+        read_only_fields = ["id", "created_at"]
+
+    def validate_role(self, value: str) -> str:
+        if value not in (UserRole.STAFF, UserRole.SHOPKEEPER):
+            raise serializers.ValidationError("Role must be 'staff' or 'shopkeeper'.")
+        return value
+
+    def create(self, validated_data: dict) -> User:
+        password = validated_data.pop("password", None)
+        if not password:
+            raise serializers.ValidationError({"password": "Password is required for new staff."})
+        return User.objects.create_user(password=password, **validated_data)
+
+    def update(self, instance: User, validated_data: dict) -> User:
+        password = validated_data.pop("password", None)
+        for attr, val in validated_data.items():
+            setattr(instance, attr, val)
+        if password:
+            instance.set_password(password)
+        instance.save()
+        return instance
