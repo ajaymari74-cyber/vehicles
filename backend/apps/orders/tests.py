@@ -24,6 +24,7 @@ def test_checkout_cancellation_and_invoice_pdf() -> None:
 
     client = APIClient()
     client.force_authenticate(user=customer)
+    client.delete("/api/cart/")
 
     # Add to cart
     add_resp = client.post(

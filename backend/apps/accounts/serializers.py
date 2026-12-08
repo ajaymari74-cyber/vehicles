@@ -81,6 +81,17 @@ class CustomerProfileSerializer(serializers.ModelSerializer):
         fields = ["id", "user", "total_orders", "total_spent", "gstin", "notes", "created_at"]
 
 
+class CustomerWriteSerializer(serializers.Serializer):
+    """Create or update a showroom customer account."""
+
+    name = serializers.CharField(max_length=120)
+    phone = serializers.CharField(max_length=20)
+    email = serializers.EmailField(required=False, allow_blank=True, allow_null=True)
+    gstin = serializers.CharField(max_length=20, required=False, allow_blank=True, default="")
+    notes = serializers.CharField(required=False, allow_blank=True, default="")
+    password = serializers.CharField(write_only=True, required=False, min_length=8)
+
+
 class StaffManageSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, required=False, min_length=8)
 

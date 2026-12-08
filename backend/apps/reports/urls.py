@@ -6,6 +6,7 @@ from apps.reports.views import (
     LowStockReportView,
     ReportSummaryView,
     SalesSeriesView,
+    StaffPerformanceView,
     TopPartsView,
 )
 
@@ -15,4 +16,5 @@ urlpatterns = [
     path("reports/top-parts/", TopPartsView.as_view(), name="reports-top-parts"),
     path("reports/low-stock/", LowStockReportView.as_view(), name="reports-low-stock"),
     path("reports/category-revenue/", CategoryRevenueView.as_view(), name="reports-category-revenue"),
+    path("reports/staff-performance/", StaffPerformanceView.as_view(), name="reports-staff-performance"),
 ]

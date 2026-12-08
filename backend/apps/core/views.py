@@ -9,7 +9,7 @@ from rest_framework.views import APIView
 
 
 class HealthCheckView(APIView):
-    """Health check endpoint for Render and UptimeRobot monitoring."""
+    """Health check endpoint verifying Django and MySQL connectivity."""
 
     permission_classes = [AllowAny]
     authentication_classes = []

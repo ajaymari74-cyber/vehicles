@@ -9,7 +9,8 @@ from drf_spectacular.utils import extend_schema
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.catalog.models import Part
+from apps.accounts.models import CustomerProfile, User, UserRole
+from apps.catalog.models import Brand, Part, VehicleModel
 from apps.catalog.serializers import PartListSerializer
 from apps.core.permissions import IsShopkeeper, IsShopkeeperOrStaff
 from apps.orders.models import Order, OrderItem, OrderStatus
@@ -42,10 +43,14 @@ class ReportSummaryView(APIView):
             revenue=Sum("total_amount"),
             order_count=Count("id"),
         )
-        low_stock_count = Part.objects.filter(
-            is_active=True,
-            stock__lte=F("low_stock_threshold"),
-        ).count()
+        my_agg = active_orders.filter(created_by=request.user).aggregate(
+            revenue=Sum("total_amount"),
+            order_count=Count("id"),
+        )
+        active_parts = Part.objects.filter(is_active=True)
+        low_stock_count = active_parts.filter(stock__lte=F("low_stock_threshold")).count()
+        out_of_stock_count = active_parts.filter(stock__lte=0).count()
+        total_stock_units = active_parts.aggregate(total=Sum("stock"))["total"] or 0
         pending_orders = Order.objects.filter(
             status__in=[OrderStatus.PLACED, OrderStatus.CONFIRMED, OrderStatus.PACKED]
         ).count()
@@ -57,7 +62,14 @@ class ReportSummaryView(APIView):
                 "orders_count": agg["order_count"] or 0,
                 "pending_orders_count": pending_orders,
                 "low_stock_count": low_stock_count,
-                "total_parts_count": Part.objects.filter(is_active=True).count(),
+                "out_of_stock_count": out_of_stock_count,
+                "total_parts_count": active_parts.count(),
+                "total_brands_count": Brand.objects.filter(is_active=True).count(),
+                "total_models_count": VehicleModel.objects.count(),
+                "total_stock_units": int(total_stock_units),
+                "total_customers_count": CustomerProfile.objects.count(),
+                "my_orders_count": my_agg["order_count"] or 0,
+                "my_revenue": str(my_agg["revenue"] or Decimal("0.00")),
             }
         )
 
@@ -157,5 +169,37 @@ class CategoryRevenueView(APIView):
                     "quantity": r["qty"] or 0,
                 }
                 for r in rows
+            ]
+        )
+
+
+class StaffPerformanceView(APIView):
+    permission_classes = [IsShopkeeper]
+
+    @extend_schema(summary="Sales performance by staff / admin user", tags=["Reports"])
+    def get(self, request) -> Response:
+        staff_users = User.objects.filter(
+            role__in=[UserRole.STAFF, UserRole.SHOPKEEPER]
+        ).order_by("name")
+        rows = (
+            Order.objects.filter(created_by__in=staff_users)
+            .exclude(status__in=[OrderStatus.CANCELLED, OrderStatus.RETURNED])
+            .values("created_by_id")
+            .annotate(orders_count=Count("id"), revenue=Sum("total_amount"))
+        )
+        stats_by_id = {r["created_by_id"]: r for r in rows}
+        return Response(
+            [
+                {
+                    "user_id": u.id,
+                    "name": u.name,
+                    "phone": u.phone,
+                    "role": u.role,
+                    "orders_count": stats_by_id.get(u.id, {}).get("orders_count", 0),
+                    "revenue": str(
+                        stats_by_id.get(u.id, {}).get("revenue") or Decimal("0.00")
+                    ),
+                }
+                for u in staff_users
             ]
         )

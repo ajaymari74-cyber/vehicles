@@ -1,7 +1,9 @@
 """Views for auth, profile, addresses, customers, and staff."""
+from django.db import transaction
 from django.db.models import Q
 from drf_spectacular.utils import extend_schema
 from rest_framework import status, viewsets
+from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -12,6 +14,7 @@ from apps.accounts.serializers import (
     AddressSerializer,
     ChangePasswordSerializer,
     CustomerProfileSerializer,
+    CustomerWriteSerializer,
     LoginSerializer,
     LogoutSerializer,
     RegisterSerializer,
@@ -148,13 +151,17 @@ class AddressViewSet(viewsets.ModelViewSet):
         )
 
 
-class CustomerViewSet(viewsets.ReadOnlyModelViewSet):
-    """Shopkeeper/Staff customer directory with lookup by phone or name."""
+class CustomerViewSet(viewsets.ModelViewSet):
+    """Showroom customer directory CRUD + purchase history with role RBAC."""
 
     serializer_class = CustomerProfileSerializer
-    permission_classes = [IsShopkeeperOrStaff]
     search_fields = ["user__name", "user__phone", "user__email"]
     ordering_fields = ["total_spent", "total_orders", "created_at"]
+
+    def get_permissions(self):
+        if self.action in ("update", "partial_update", "destroy"):
+            return [IsShopkeeper()]
+        return [IsShopkeeperOrStaff()]
 
     def get_queryset(self):
         qs = CustomerProfile.objects.select_related("user").filter(
@@ -164,6 +171,75 @@ class CustomerViewSet(viewsets.ReadOnlyModelViewSet):
         if phone:
             qs = qs.filter(Q(user__phone__icontains=phone.strip()))
         return qs
+
+    @transaction.atomic
+    def create(self, request, *args, **kwargs) -> Response:
+        serializer = CustomerWriteSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        phone = data["phone"].strip()
+        if User.objects.filter(phone=phone).exists():
+            return Response(
+                {
+                    "success": False,
+                    "error": {
+                        "code": "duplicate_phone",
+                        "message": "A user with this phone number already exists.",
+                        "details": {"phone": ["Phone number already registered."]},
+                    },
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        user = User.objects.create_user(
+            phone=phone,
+            email=data.get("email") or None,
+            name=data["name"].strip(),
+            password=data.get("password") or "MotoCustomer@2026",
+            role=UserRole.CUSTOMER,
+        )
+        profile, _ = CustomerProfile.objects.get_or_create(user=user)
+        profile.gstin = data.get("gstin", "")
+        profile.notes = data.get("notes", "")
+        profile.save(update_fields=["gstin", "notes"])
+        return Response(
+            CustomerProfileSerializer(profile).data,
+            status=status.HTTP_201_CREATED,
+        )
+
+    @transaction.atomic
+    def partial_update(self, request, *args, **kwargs) -> Response:
+        profile = self.get_object()
+        serializer = CustomerWriteSerializer(data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        user = profile.user
+        if "name" in data:
+            user.name = data["name"].strip()
+        if "phone" in data:
+            user.phone = data["phone"].strip()
+        if "email" in data:
+            user.email = data["email"] or None
+        user.save()
+        if "gstin" in data:
+            profile.gstin = data["gstin"]
+        if "notes" in data:
+            profile.notes = data["notes"]
+        profile.save()
+        return Response(CustomerProfileSerializer(profile).data)
+
+    @action(detail=True, methods=["get"], url_path="orders")
+    def orders(self, request, pk=None) -> Response:
+        from apps.orders.models import Order
+        from apps.orders.serializers import OrderSerializer
+
+        profile = self.get_object()
+        qs = (
+            Order.objects.filter(customer=profile.user)
+            .select_related("invoice")
+            .prefetch_related("items")
+            .order_by("-created_at")
+        )
+        return Response(OrderSerializer(qs, many=True).data)
 
 
 class StaffViewSet(viewsets.ModelViewSet):

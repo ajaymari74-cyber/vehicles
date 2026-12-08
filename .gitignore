@@ -1,5 +1,6 @@
 # Environment & Secrets
 .env
+*.env.local.json
 *.sqlite3
 db.sqlite3
 

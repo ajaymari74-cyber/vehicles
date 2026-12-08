@@ -1,7 +1,6 @@
-"""Catalog services for atomic part creation, compatibility sync, and validated image uploads."""
+"""Catalog services for atomic part creation, compatibility sync, and local image uploads."""
 from pathlib import Path
 
-from django.conf import settings
 from django.db import transaction
 from rest_framework.exceptions import ValidationError
 
@@ -54,7 +53,7 @@ def create_or_update_part(
 
 
 def upload_part_image(*, part: Part, file_obj, is_primary: bool = False) -> PartImage:
-    """Validate size/type and store part image via Cloudinary or configured storage."""
+    """Validate size/type and store part image in Django MEDIA_ROOT."""
     if file_obj is None:
         raise ValidationError({"image": "Image file is required."})
 
@@ -73,22 +72,6 @@ def upload_part_image(*, part: Part, file_obj, is_primary: bool = False) -> Part
             PartImage.objects.filter(part=part, is_primary=True).update(is_primary=False)
         elif not PartImage.objects.filter(part=part).exists():
             is_primary = True
-
-        cloud_name = settings.CLOUDINARY_STORAGE.get("CLOUD_NAME")
-        if cloud_name and settings.CLOUDINARY_STORAGE.get("API_KEY"):
-            import cloudinary.uploader
-
-            result = cloudinary.uploader.upload(
-                file_obj,
-                folder=f"motospare/parts/{part.sku}",
-                resource_type="image",
-            )
-            return PartImage.objects.create(
-                part=part,
-                image_url=result["secure_url"],
-                is_primary=is_primary,
-                sort_order=part.images.count(),
-            )
 
         return PartImage.objects.create(
             part=part,

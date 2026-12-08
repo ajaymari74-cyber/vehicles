@@ -13,6 +13,15 @@ from apps.catalog.models import (
 )
 
 
+def _abs_url(context: dict, url: str) -> str:
+    if not url:
+        return ""
+    request = context.get("request")
+    if request is not None and url.startswith("/"):
+        return request.build_absolute_uri(url)
+    return url
+
+
 class VehicleTypeSerializer(serializers.ModelSerializer):
     class Meta:
         model = VehicleType
@@ -21,19 +30,27 @@ class VehicleTypeSerializer(serializers.ModelSerializer):
 
 class BrandSerializer(serializers.ModelSerializer):
     vehicle_type_name = serializers.CharField(source="vehicle_type.name", read_only=True)
+    logo_url = serializers.SerializerMethodField()
 
     class Meta:
         model = Brand
         fields = ["id", "vehicle_type", "vehicle_type_name", "name", "slug", "logo_url", "is_active"]
 
+    def get_logo_url(self, obj: Brand) -> str:
+        return _abs_url(self.context, obj.logo_url)
+
 
 class VehicleModelSerializer(serializers.ModelSerializer):
     brand_name = serializers.CharField(source="brand.name", read_only=True)
     vehicle_type_id = serializers.IntegerField(source="brand.vehicle_type_id", read_only=True)
+    image_url = serializers.SerializerMethodField()
 
     class Meta:
         model = VehicleModel
         fields = ["id", "brand", "brand_name", "vehicle_type_id", "name", "slug", "image_url"]
+
+    def get_image_url(self, obj: VehicleModel) -> str:
+        return _abs_url(self.context, obj.image_url)
 
 
 class VehicleVariantSerializer(serializers.ModelSerializer):
@@ -43,6 +60,7 @@ class VehicleVariantSerializer(serializers.ModelSerializer):
         source="model.brand.vehicle_type.name",
         read_only=True,
     )
+    model_image_url = serializers.SerializerMethodField()
 
     class Meta:
         model = VehicleVariant
@@ -52,12 +70,16 @@ class VehicleVariantSerializer(serializers.ModelSerializer):
             "model_name",
             "brand_name",
             "vehicle_type_name",
+            "model_image_url",
             "name",
             "year_from",
             "year_to",
             "fuel_type",
             "engine_cc",
         ]
+
+    def get_model_image_url(self, obj: VehicleVariant) -> str:
+        return _abs_url(self.context, obj.model.image_url)
 
 
 class PartCategorySerializer(serializers.ModelSerializer):
@@ -67,11 +89,14 @@ class PartCategorySerializer(serializers.ModelSerializer):
 
 
 class PartImageSerializer(serializers.ModelSerializer):
-    url = serializers.CharField(source="resolved_url", read_only=True)
+    url = serializers.SerializerMethodField()
 
     class Meta:
         model = PartImage
         fields = ["id", "url", "sort_order", "is_primary"]
+
+    def get_url(self, obj: PartImage) -> str:
+        return _abs_url(self.context, obj.resolved_url)
 
 
 class PartCompatibilitySerializer(serializers.ModelSerializer):
@@ -117,8 +142,8 @@ class PartListSerializer(serializers.ModelSerializer):
         images = list(obj.images.all())
         for img in images:
             if img.is_primary and img.resolved_url:
-                return img.resolved_url
-        return images[0].resolved_url if images else ""
+                return _abs_url(self.context, img.resolved_url)
+        return _abs_url(self.context, images[0].resolved_url) if images else ""
 
     def get_is_compatible(self, obj: Part) -> bool | None:
         variant_id = self.context.get("variant_id")
