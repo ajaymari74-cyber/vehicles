@@ -6,41 +6,43 @@
 
 ## 2. Color Tokens
 ### Dark Palette (Primary)
-- `bgPrimary`: `#0F1115` (Deep Asphalt)
-- `surfaceCard`: `#181B22` (Carbon Graphite)
-- `surfaceElevated`: `#222731` (Brushed Slate)
-- `borderSubtle`: `#2E3440`
-- `textPrimary`: `#F4F6F9`
-- `textSecondary`: `#9CA3AF`
+- `bgPrimary`: `#0B1220` (Midnight Showroom)
+- `surfaceCard`: `#151E2E` (Carbon Graphite)
+- `surfaceElevated`: `#1C2738` (Brushed Slate)
+- `borderSubtle`: `#2A3850`
+- `textPrimary`: `#F1F5F9`
+- `textSecondary`: `#94A3B8`
 
 ### Light Palette
-- `bgPrimary`: `#F6F7F9`
+- `bgPrimary`: `#F8FAFC`
 - `surfaceCard`: `#FFFFFF`
-- `surfaceElevated`: `#EEF1F5`
+- `surfaceElevated`: `#F1F5F9`
 - `borderSubtle`: `#E2E8F0`
-- `textPrimary`: `#111827`
-- `textSecondary`: `#4B5563`
+- `textPrimary`: `#0F172A`
+- `textSecondary`: `#64748B`
 
 ### Brand & Semantic Accents
+- `brandNavy`: `#0F172A` (Primary / headers / navigation)
 - `accentPrimary`: `#FF6B1A` (Electric Amber-Orange)
-- `accentSecondary`: `#FF9F43` (Warm Ignition Amber)
-- `success`: `#10B981`
+- `accentPressed`: `#EA580C` (Pressed CTA)
+- `accentSoft`: `#FFF1E8` (Tinted surfaces)
+- `success`: `#16A34A`
 - `warning`: `#F59E0B`
-- `error`: `#EF4444`
-- `info`: `#3B82F6`
+- `error`: `#DC2626`
+- `info`: `#2563EB`
 
 ## 3. Typography
-- **Headings / Display:** `Sora` (Bold / SemiBold, tight tracking)
-- **Body / UI / Tabular Numbers:** `Inter` (`fontFeatures: [FontFeature.tabularFigures()]` for prices, stock, and invoices)
-- **Accessibility:** Supports dynamic text scaling up to 200%, WCAG AA contrast, and minimum 48x48 dp touch targets.
+- **Headings / Display:** `Plus Jakarta Sans` (Bold / SemiBold, tight tracking)
+- **Body / UI / Tabular Numbers:** `Inter` (`FontFeature.tabularFigures()` for prices, stock, and invoices)
+- **Accessibility:** Supports dynamic text scaling up to 130% (verified at 320 dp width), WCAG AA contrast, and minimum 48x48 dp touch targets.
 
 ## 4. Spacing, Radius & Motion
-- **Spacing Scale:** `4, 8, 12, 16, 20, 24, 32` px
-- **Radius Scale:** `12` (chips/badges), `16` (buttons/inputs), `20` (cards), `24` (sheets/featured), `28` (hero/bento)
+- **Spacing Scale:** `4, 8, 12, 16, 20, 24, 32, 40, 48, 64` px
+- **Radius Scale:** `14` (buttons/inputs/small cards), `20` (cards), `26` (featured cards), `28` (sheet top), `999` (pills/chips)
 - **Motion Durations:**
   - Micro-interaction: `150ms` (`Curves.easeOutCubic`)
-  - Screen / Shared-axis transition: `280ms` (`Curves.easeInOutCubicEmphasized`)
-  - Counter / Chart reveal: `550ms` (`Curves.easeOutQuart`)
+  - Screen / shared-axis transition: `250ms` (`Curves.easeInOutCubicEmphasized`)
+  - Editorial / counter reveal: `400–550ms` (`Curves.easeOutQuart`)
 
 ## 5. Mandatory Screen States
 Every screen implements:

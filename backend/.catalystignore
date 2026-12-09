@@ -1,0 +1,17 @@
+.venv/
+.venv/**
+_test_vendor/
+_test_vendor/**
+__pycache__/
+**/__pycache__/**
+*.pyc
+*.pyo
+.pytest_cache/
+.pytest_cache/**
+.ruff_cache/
+.ruff_cache/**
+.env
+.env.example
+*.sqlite3
+db.sqlite3
+catalyst-debug.log

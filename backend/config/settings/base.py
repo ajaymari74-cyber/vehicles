@@ -1,4 +1,5 @@
 """Base Django settings for MotoSpare (local Flutter + Django + MySQL)."""
+import importlib.util
 from datetime import timedelta
 from pathlib import Path
 
@@ -45,7 +46,14 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "apps.core.middleware.ProxySchemeMiddleware",
+    "apps.core.middleware.SharedDbConcurrencyMiddleware",
     "django.middleware.security.SecurityMiddleware",
+    *(
+        ["whitenoise.middleware.WhiteNoiseMiddleware"]
+        if importlib.util.find_spec("whitenoise")
+        else []
+    ),
     "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -76,16 +84,20 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-# MySQL via DATABASE_URL
+# MySQL via DATABASE_URL or Clever Cloud MYSQL_ADDON_URI
 DATABASE_URL = config(
     "DATABASE_URL",
-    default="mysql://root:root@127.0.0.1:3306/motospare",
+    default=config(
+        "MYSQL_ADDON_URI",
+        default="mysql://root:root@127.0.0.1:3306/motospare",
+    ),
 )
 
+DB_MAX_CONCURRENCY = config("DB_MAX_CONCURRENCY", default=3, cast=int)
 DATABASES = {
     "default": dj_database_url.parse(
         DATABASE_URL,
-        conn_max_age=config("CONN_MAX_AGE", default=600, cast=int),
+        conn_max_age=config("CONN_MAX_AGE", default=60, cast=int),
         conn_health_checks=True,
     )
 }
@@ -93,6 +105,7 @@ if "mysql" in DATABASES["default"].get("ENGINE", ""):
     options = DATABASES["default"].setdefault("OPTIONS", {})
     options.setdefault("charset", "utf8mb4")
     options.setdefault("init_command", "SET sql_mode='STRICT_TRANS_TABLES'")
+    options.setdefault("connect_timeout", 15)
 
 AUTH_USER_MODEL = "accounts.User"
 
@@ -166,6 +179,11 @@ CHANNEL_LAYERS = {
     }
 }
 
+SERVE_MEDIA = config("SERVE_MEDIA", default=True, cast=bool)
+USE_X_FORWARDED_HOST = config("USE_X_FORWARDED_HOST", default=True, cast=bool)
+if config("USE_PROXY_SSL_HEADER", default=True, cast=bool):
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
 CORS_ALLOWED_ORIGINS = config(
     "CORS_ALLOWED_ORIGINS",
     default="http://localhost:3000,http://127.0.0.1:3000",
@@ -174,7 +192,11 @@ CORS_ALLOWED_ORIGINS = config(
 CORS_ALLOW_ALL_ORIGINS = config("CORS_ALLOW_ALL_ORIGINS", default=True, cast=bool)
 CSRF_TRUSTED_ORIGINS = config(
     "CSRF_TRUSTED_ORIGINS",
-    default="http://localhost:8000,http://127.0.0.1:8000",
+    default=(
+        "http://localhost:8000,http://127.0.0.1:8000,"
+        "https://*.catalystappsail.com,https://*.catalystappsail.in,"
+        "https://*.catalystserverless.com,https://*.catalystserverless.in"
+    ),
     cast=Csv(),
 )
 

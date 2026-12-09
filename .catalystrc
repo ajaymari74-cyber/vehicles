@@ -1,0 +1,30 @@
+{
+  "defaults": {
+    "project": 1,
+    "env": 1
+  },
+  "actives": {
+    "project": 1,
+    "env": 1
+  },
+  "projects": [
+    {
+      "idx": 1,
+      "id": "114198000000013051",
+      "name": "sparepartsbackend",
+      "domain": {
+        "id": "50048725514",
+        "name": "sparepartsbackend-60099727853.development"
+      },
+      "timezone": "Asia/Kolkata",
+      "env": [
+        {
+          "idx": 1,
+          "id": "60099727853",
+          "name": "Development",
+          "type": 3
+        }
+      ]
+    }
+  ]
+}

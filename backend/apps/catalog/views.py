@@ -221,4 +221,7 @@ class PartViewSet(viewsets.ModelViewSet):
             file_obj=request.FILES.get("image"),
             is_primary=is_primary,
         )
-        return Response(PartImageSerializer(image).data, status=status.HTTP_201_CREATED)
+        return Response(
+            PartImageSerializer(image, context=self.get_serializer_context()).data,
+            status=status.HTTP_201_CREATED,
+        )
