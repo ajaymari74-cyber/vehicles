@@ -166,9 +166,9 @@ SIMPLE_JWT = {
 }
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "MotoSpare 2026 API",
-    "DESCRIPTION": "Multi-vehicle spare parts marketplace & shop management API with real-time Channels updates.",
-    "VERSION": "1.0.0",
+    "TITLE": "Arul Jothi Bike Spares & Accessories API",
+    "DESCRIPTION": "Bike spare parts, accessories, shopkeeper shelf locator, and WhatsApp billing API.",
+    "VERSION": "2.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
 }
@@ -200,9 +200,17 @@ CSRF_TRUSTED_ORIGINS = config(
     cast=Csv(),
 )
 
-# Shop & GST Settings
-SHOP_NAME = config("SHOP_NAME", default="MotoSpare Auto Parts")
-SHOP_GSTIN = config("SHOP_GSTIN", default="33AABCU9603R1ZM")
+# Shop, GST, OTP, Razorpay & WhatsApp Settings
+SHOP_NAME = config("SHOP_NAME", default="Arul Jothi")
+SHOP_TAGLINE = config("SHOP_TAGLINE", default="Genuine Parts. Every Ride.")
+SHOP_GSTIN = config("SHOP_GSTIN", default="33AABCA8812R1Z5")
 SHOP_STATE_CODE = config("SHOP_STATE_CODE", default="33")
 SHOP_ADDRESS = config("SHOP_ADDRESS", default="124 Anna Salai, Chennai, Tamil Nadu 600002")
 SHOP_PHONE = config("SHOP_PHONE", default="+919876543210")
+DEV_OTP = config("DEV_OTP", default="123456")
+ALLOW_DEV_OTP = config("ALLOW_DEV_OTP", default=True, cast=bool)
+WHATSAPP_TOKEN = config("WHATSAPP_TOKEN", default="")
+WHATSAPP_PHONE_ID = config("WHATSAPP_PHONE_ID", default="")
+RAZORPAY_KEY_ID = config("RAZORPAY_KEY_ID", default="")
+RAZORPAY_KEY_SECRET = config("RAZORPAY_KEY_SECRET", default="")
+RAZORPAY_WEBHOOK_SECRET = config("RAZORPAY_WEBHOOK_SECRET", default="")

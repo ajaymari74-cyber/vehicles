@@ -48,7 +48,7 @@ def test_checkout_cancellation_and_invoice_pdf() -> None:
     assert checkout_resp.status_code == status.HTTP_201_CREATED
     order_id = checkout_resp.data["id"]
     assert checkout_resp.data["payment_status"] == "paid"
-    assert checkout_resp.data["invoice_number"].startswith("MS-")
+    assert checkout_resp.data["invoice_number"].startswith("AJ-")
 
     part.refresh_from_db()
     assert part.stock == initial_stock - 2
@@ -130,3 +130,65 @@ def test_concurrent_last_item_oversell_prevented() -> None:
     assert results.count(False) == 1
     part.refresh_from_db()
     assert part.stock == 0
+
+
+@pytest.mark.django_db
+def test_phase3_coupon_razorpay_whatsapp_resend_and_reorder() -> None:
+    call_command("seed_demo_data")
+    customer = User.objects.filter(role=UserRole.CUSTOMER).first()
+    part = Part.objects.filter(stock__gte=4, price__gte=500).first()
+    address = Address.objects.filter(user=customer).first()
+
+    client = APIClient()
+    client.force_authenticate(user=customer)
+    client.delete("/api/cart/")
+    client.post("/api/cart/items/", {"part_id": part.id, "quantity": 2}, format="json")
+
+    coupon_resp = client.post(
+        "/api/coupons/validate/",
+        {"code": "RIDE10", "amount": str(part.price * 2), "fulfillment_type": "delivery"},
+        format="json",
+    )
+    assert coupon_resp.status_code == status.HTTP_200_OK
+    assert coupon_resp.data["valid"] is True
+
+    co = client.post(
+        "/api/checkout/",
+        {
+            "address_id": address.id,
+            "fulfillment_type": "delivery",
+            "payment_method": "upi",
+            "coupon_code": "RIDE10",
+            "whatsapp_number": "+919999999993",
+        },
+        format="json",
+    )
+    assert co.status_code == status.HTTP_201_CREATED
+    order_id = co.data["id"]
+    assert co.data["coupon_code"] == "RIDE10"
+
+    rzp_order = client.post("/api/payments/create-order/", {"order_id": order_id}, format="json")
+    assert rzp_order.status_code == status.HTTP_200_OK
+    assert rzp_order.data["razorpay_order_id"]
+
+    verify = client.post(
+        "/api/payments/verify/",
+        {
+            "order_id": order_id,
+            "provider": "dummy",
+            "razorpay_order_id": rzp_order.data["razorpay_order_id"],
+            "razorpay_payment_id": "pay_TEST123",
+            "method": "upi",
+        },
+        format="json",
+    )
+    assert verify.status_code == status.HTTP_200_OK
+    assert verify.data["verified"] is True
+
+    resend = client.post(f"/api/orders/{order_id}/invoice/resend-whatsapp/", {}, format="json")
+    assert resend.status_code == status.HTTP_200_OK
+    assert resend.data["invoice_number"].startswith("AJ-")
+
+    reorder = client.post(f"/api/orders/{order_id}/reorder/")
+    assert reorder.status_code == status.HTTP_200_OK
+    assert reorder.data["item_count"] >= 1

@@ -6,6 +6,10 @@ from apps.inventory.views import (
     PartStockAdjustView,
     PartStockHistoryView,
     PurchaseOrderViewSet,
+    StaffBarcodeLookupView,
+    StaffCounterBillView,
+    StaffPartsView,
+    StaffStockAdjustView,
     StockMovementViewSet,
     SupplierViewSet,
 )
@@ -18,5 +22,9 @@ router.register("stock-movements", StockMovementViewSet, basename="stock-movemen
 urlpatterns = [
     path("parts/<int:pk>/adjust-stock/", PartStockAdjustView.as_view(), name="part-adjust-stock"),
     path("parts/<int:pk>/stock-history/", PartStockHistoryView.as_view(), name="part-stock-history"),
+    path("staff/parts/", StaffPartsView.as_view(), name="staff-parts"),
+    path("staff/parts/by-barcode/<str:code>/", StaffBarcodeLookupView.as_view(), name="staff-barcode"),
+    path("staff/stock-adjust/", StaffStockAdjustView.as_view(), name="staff-stock-adjust"),
+    path("staff/counter-bill/", StaffCounterBillView.as_view(), name="staff-counter-bill"),
     path("", include(router.urls)),
 ]

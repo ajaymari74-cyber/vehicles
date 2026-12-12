@@ -13,6 +13,7 @@ from apps.orders.serializers import (
     CartAddSerializer,
     CartSerializer,
     CheckoutSerializer,
+    CouponValidateSerializer,
     GarageVehicleSerializer,
     OrderSerializer,
     OrderStatusUpdateSerializer,
@@ -22,10 +23,13 @@ from apps.orders.serializers import (
 from apps.orders.services import (
     add_or_update_cart_item,
     checkout_from_cart,
+    compute_delivery_fee,
     create_pos_bill,
     get_or_create_cart,
+    reorder_to_cart,
     set_primary_garage_vehicle,
     update_order_status,
+    validate_coupon_for_amount,
 )
 
 
@@ -124,6 +128,34 @@ class CartItemDetailView(APIView):
         return Response(CartSerializer(cart).data)
 
 
+class CouponValidateView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(request=CouponValidateSerializer, tags=["Cart"])
+    def post(self, request) -> Response:
+        serializer = CouponValidateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        coupon, discount = validate_coupon_for_amount(
+            code=serializer.validated_data["code"],
+            gross_amount=serializer.validated_data["amount"],
+        )
+        delivery = compute_delivery_fee(
+            fulfillment_type=str(request.data.get("fulfillment_type", "delivery")),
+            gross_amount=serializer.validated_data["amount"],
+        )
+        return Response(
+            {
+                "valid": True,
+                "code": coupon.code,
+                "discount_type": coupon.discount_type,
+                "value": str(coupon.value),
+                "discount_amount": str(discount),
+                "delivery_fee": str(delivery),
+                "message": f"Coupon {coupon.code} applied! Saved Rs.{discount}.",
+            }
+        )
+
+
 class CheckoutView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -136,6 +168,8 @@ class CheckoutView(APIView):
             address_id=serializer.validated_data.get("address_id"),
             fulfillment_type=serializer.validated_data["fulfillment_type"],
             payment_method=serializer.validated_data["payment_method"],
+            coupon_code=serializer.validated_data.get("coupon_code", ""),
+            whatsapp_number=serializer.validated_data.get("whatsapp_number", ""),
             notes=serializer.validated_data.get("notes", ""),
         )
         return Response(OrderSerializer(order).data, status=status.HTTP_201_CREATED)
@@ -217,3 +251,9 @@ class OrderViewSet(viewsets.ReadOnlyModelViewSet):
             actor=request.user,
         )
         return Response(OrderSerializer(updated).data)
+
+    @action(detail=True, methods=["post"], url_path="reorder")
+    def reorder(self, request, pk=None) -> Response:
+        order = self.get_object()
+        cart = reorder_to_cart(user=request.user, order=order)
+        return Response(CartSerializer(cart).data)

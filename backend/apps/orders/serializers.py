@@ -100,6 +100,11 @@ class OrderSerializer(serializers.ModelSerializer):
         read_only=True,
         default="",
     )
+    whatsapp_status = serializers.CharField(
+        source="invoice.whatsapp_status",
+        read_only=True,
+        default="pending",
+    )
 
     class Meta:
         model = Order
@@ -107,6 +112,8 @@ class OrderSerializer(serializers.ModelSerializer):
             "id",
             "order_number",
             "invoice_number",
+            "whatsapp_status",
+            "whatsapp_number",
             "source",
             "customer",
             "customer_name",
@@ -116,6 +123,8 @@ class OrderSerializer(serializers.ModelSerializer):
             "status",
             "subtotal",
             "discount_amount",
+            "delivery_fee",
+            "coupon_code",
             "cgst_amount",
             "sgst_amount",
             "igst_amount",
@@ -138,7 +147,14 @@ class CheckoutSerializer(serializers.Serializer):
         choices=["upi", "card", "cod", "netbanking"],
         default="upi",
     )
+    coupon_code = serializers.CharField(required=False, allow_blank=True, default="")
+    whatsapp_number = serializers.CharField(required=False, allow_blank=True, default="")
     notes = serializers.CharField(required=False, allow_blank=True, default="")
+
+
+class CouponValidateSerializer(serializers.Serializer):
+    code = serializers.CharField(max_length=32)
+    amount = serializers.DecimalField(max_digits=12, decimal_places=2, min_value=Decimal("0.00"))
 
 
 class POSItemInputSerializer(serializers.Serializer):

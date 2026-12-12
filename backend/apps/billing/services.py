@@ -1,7 +1,14 @@
-"""Billing & GST calculation services."""
+"""Billing, GST invoice generation, and Razorpay verification services."""
+import base64
 from decimal import Decimal, ROUND_HALF_UP
+import hashlib
+import hmac
+import json
+import urllib.request
+import uuid
 
 from django.conf import settings
+from django.db import transaction
 
 from apps.billing.models import Invoice, Payment
 from apps.billing.providers import get_payment_provider
@@ -40,12 +47,12 @@ def split_gst_taxes(
 
 
 def generate_invoice_for_order(order: Order) -> Invoice:
-    """Create a GST Invoice with sequential MS-YYYY-NNNNNN number."""
+    """Create a GST Invoice with sequential AJ-YYYY-NNNNNN number."""
     if hasattr(order, "invoice"):
         return order.invoice
 
     year = order.created_at.year if order.created_at else 2026
-    invoice_number = f"MS-{year}-{order.id:06d}"
+    invoice_number = f"AJ-{year}-{order.id:06d}"
     items_breakup = [
         {
             "sku": item.sku_snapshot,
@@ -65,6 +72,7 @@ def generate_invoice_for_order(order: Order) -> Invoice:
             "cgst": str(order.cgst_amount),
             "sgst": str(order.sgst_amount),
             "igst": str(order.igst_amount),
+            "delivery_fee": str(order.delivery_fee),
             "discount": str(order.discount_amount),
             "total": str(order.total_amount),
             "items": items_breakup,
@@ -97,3 +105,103 @@ def record_payment_for_order(
         order.payment_status = PaymentStatus.PAID
         order.save(update_fields=["payment_status", "updated_at"])
     return payment
+
+
+def create_razorpay_order_payload(order: Order) -> dict:
+    """Create a Razorpay order via REST API when credentials exist, else return dummy mode payload."""
+    key_id = getattr(settings, "RAZORPAY_KEY_ID", "").strip()
+    key_secret = getattr(settings, "RAZORPAY_KEY_SECRET", "").strip()
+    amount_paise = int((order.total_amount * 100).quantize(Decimal("1")))
+
+    if key_id and key_secret:
+        auth_bytes = base64.b64encode(f"{key_id}:{key_secret}".encode("utf-8")).decode("ascii")
+        req = urllib.request.Request(
+            "https://api.razorpay.com/v1/orders",
+            data=json.dumps(
+                {
+                    "amount": amount_paise,
+                    "currency": "INR",
+                    "receipt": order.order_number,
+                    "notes": {"order_id": order.id},
+                }
+            ).encode("utf-8"),
+            headers={
+                "Authorization": f"Basic {auth_bytes}",
+                "Content-Type": "application/json",
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            rzp_data = json.loads(resp.read().decode("utf-8"))
+        return {
+            "provider": "razorpay",
+            "key_id": key_id,
+            "razorpay_order_id": rzp_data["id"],
+            "amount_paise": amount_paise,
+            "currency": "INR",
+            "order_id": order.id,
+            "order_number": order.order_number,
+        }
+
+    return {
+        "provider": "dummy",
+        "key_id": "",
+        "razorpay_order_id": f"order_DUMMY_{uuid.uuid4().hex[:10].upper()}",
+        "amount_paise": amount_paise,
+        "currency": "INR",
+        "order_id": order.id,
+        "order_number": order.order_number,
+    }
+
+
+def verify_razorpay_signature(
+    *,
+    razorpay_order_id: str,
+    razorpay_payment_id: str,
+    razorpay_signature: str,
+) -> bool:
+    key_secret = getattr(settings, "RAZORPAY_KEY_SECRET", "").strip()
+    if not key_secret:
+        return True
+    msg = f"{razorpay_order_id}|{razorpay_payment_id}".encode("utf-8")
+    expected = hmac.new(key_secret.encode("utf-8"), msg, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, razorpay_signature or "")
+
+
+def verify_webhook_signature(*, body_bytes: bytes, signature: str) -> bool:
+    secret = getattr(settings, "RAZORPAY_WEBHOOK_SECRET", "").strip()
+    if not secret:
+        return True
+    expected = hmac.new(secret.encode("utf-8"), body_bytes, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, signature or "")
+
+
+def finalize_verified_payment(
+    *,
+    order: Order,
+    provider: str,
+    method: str,
+    transaction_id: str,
+    raw_payload: dict | None = None,
+) -> Invoice:
+    """Idempotently record paid payment, update order status, ensure invoice & dispatch WhatsApp PDF."""
+    from apps.billing.whatsapp import dispatch_invoice_whatsapp_async
+
+    with transaction.atomic():
+        locked = Order.objects.select_for_update().get(pk=order.pk)
+        if not Payment.objects.filter(order=locked, transaction_id=transaction_id).exists():
+            Payment.objects.create(
+                order=locked,
+                provider=provider,
+                method=method,
+                amount=locked.total_amount,
+                status="paid",
+                transaction_id=transaction_id,
+                raw_payload=raw_payload or {},
+            )
+        if locked.payment_status != PaymentStatus.PAID:
+            locked.payment_status = PaymentStatus.PAID
+            locked.save(update_fields=["payment_status", "updated_at"])
+        invoice = generate_invoice_for_order(locked)
+        transaction.on_commit(lambda: dispatch_invoice_whatsapp_async(invoice.id))
+    return invoice

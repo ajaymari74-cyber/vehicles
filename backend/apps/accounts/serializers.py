@@ -13,6 +13,7 @@ class UserSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "phone",
+            "whatsapp_number",
             "email",
             "name",
             "role",
@@ -25,13 +26,25 @@ class UserSerializer(serializers.ModelSerializer):
 
 class RegisterSerializer(serializers.Serializer):
     phone = serializers.CharField(max_length=20)
+    whatsapp_number = serializers.CharField(max_length=20, required=False, allow_blank=True)
     email = serializers.EmailField(required=False, allow_blank=True, allow_null=True)
     name = serializers.CharField(max_length=120)
-    password = serializers.CharField(write_only=True, min_length=8)
+    password = serializers.CharField(write_only=True, min_length=6, required=False, allow_blank=True)
+    bike_model_id = serializers.IntegerField(required=False, allow_null=True)
 
     def validate_password(self, value: str) -> str:
-        validate_password(value)
+        if value:
+            validate_password(value)
         return value
+
+
+class SendOTPSerializer(serializers.Serializer):
+    phone = serializers.CharField(max_length=20)
+
+
+class VerifyOTPSerializer(serializers.Serializer):
+    phone = serializers.CharField(max_length=20)
+    otp = serializers.CharField(max_length=8)
 
 
 class LoginSerializer(serializers.Serializer):
@@ -67,6 +80,8 @@ class AddressSerializer(serializers.ModelSerializer):
             "city",
             "state",
             "pincode",
+            "lat",
+            "lng",
             "is_default",
             "created_at",
         ]

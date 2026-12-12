@@ -4,7 +4,7 @@ from decimal import Decimal
 from django.conf import settings
 from django.db import models
 
-from apps.catalog.models import Part, VehicleVariant
+from apps.catalog.models import Part, PartVariant, VehicleVariant
 
 
 class GarageVehicle(models.Model):
@@ -61,10 +61,11 @@ class Cart(models.Model):
 class CartItem(models.Model):
     cart = models.ForeignKey(Cart, on_delete=models.CASCADE, related_name="items")
     part = models.ForeignKey(Part, on_delete=models.CASCADE)
+    variant = models.ForeignKey(PartVariant, on_delete=models.SET_NULL, null=True, blank=True)
     quantity = models.PositiveIntegerField(default=1)
 
     class Meta:
-        unique_together = [("cart", "part")]
+        unique_together = [("cart", "part", "variant")]
 
 
 class OrderSource(models.TextChoices):
@@ -112,6 +113,7 @@ class Order(models.Model):
     )
     customer_name = models.CharField(max_length=120, default="Walk-in Customer")
     customer_phone = models.CharField(max_length=20, blank=True, default="")
+    whatsapp_number = models.CharField(max_length=20, blank=True, default="")
     customer_state_code = models.CharField(max_length=4, default="33")
     address_snapshot = models.JSONField(default=dict, blank=True)
     fulfillment_type = models.CharField(
@@ -126,6 +128,8 @@ class Order(models.Model):
         db_index=True,
     )
     subtotal = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal("0.00"))
+    delivery_fee = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal("0.00"))
+    coupon_code = models.CharField(max_length=32, blank=True, default="")
     discount_amount = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal("0.00"))
     cgst_amount = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal("0.00"))
     sgst_amount = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal("0.00"))
@@ -159,6 +163,7 @@ class OrderItem(models.Model):
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="items")
     part = models.ForeignKey(Part, on_delete=models.PROTECT, related_name="order_items")
     part_name_snapshot = models.CharField(max_length=160)
+    variant_label = models.CharField(max_length=80, blank=True, default="")
     sku_snapshot = models.CharField(max_length=64)
     hsn_snapshot = models.CharField(max_length=16, default="8708")
     quantity = models.PositiveIntegerField()

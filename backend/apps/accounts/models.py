@@ -61,9 +61,10 @@ class UserManager(BaseUserManager):
 
 
 class User(AbstractBaseUser, PermissionsMixin):
-    """Custom User model supporting phone/email login and RBAC roles."""
+    """Custom User model supporting phone/email/OTP login and RBAC roles."""
 
     phone = models.CharField(max_length=20, unique=True, db_index=True)
+    whatsapp_number = models.CharField(max_length=20, blank=True, default="")
     email = models.EmailField(unique=True, null=True, blank=True, db_index=True)
     name = models.CharField(max_length=120)
     role = models.CharField(
@@ -125,6 +126,8 @@ class Address(models.Model):
     city = models.CharField(max_length=100)
     state = models.CharField(max_length=100)
     pincode = models.CharField(max_length=12)
+    lat = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    lng = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     is_default = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -134,3 +137,20 @@ class Address(models.Model):
 
     def __str__(self) -> str:
         return f"{self.label} - {self.city} ({self.pincode})"
+
+
+class PhoneOTP(models.Model):
+    """Stores short-lived 6-digit SMS verification codes with attempt tracking."""
+
+    phone = models.CharField(max_length=20, db_index=True)
+    code = models.CharField(max_length=6)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    is_verified = models.BooleanField(default=False)
+    expires_at = models.DateTimeField(db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return f"OTP<{self.phone}>"

@@ -4,15 +4,16 @@ from io import BytesIO
 from django.conf import settings
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
-from reportlab.lib.styles import getSampleStyleSheet
 
 from apps.billing.models import Invoice
+from apps.catalog.models import ShopSettings
 
 
 def generate_invoice_pdf_bytes(invoice: Invoice) -> bytes:
-    """Render a clean GST Tax Invoice PDF for an Order/Invoice."""
+    """Render a clean Arul Jothi GST Tax Invoice PDF for an Order/Invoice."""
     order = invoice.order
     buffer = BytesIO()
     doc = SimpleDocTemplate(
@@ -26,24 +27,26 @@ def generate_invoice_pdf_bytes(invoice: Invoice) -> bytes:
     styles = getSampleStyleSheet()
     elements = []
 
-    shop_name = getattr(settings, "SHOP_NAME", "MotoSpare Auto Parts")
-    shop_gstin = getattr(settings, "SHOP_GSTIN", "33AABCU9603R1ZM")
-    shop_address = getattr(settings, "SHOP_ADDRESS", "Chennai, Tamil Nadu")
-    shop_phone = getattr(settings, "SHOP_PHONE", "+919876543210")
+    shop = ShopSettings.objects.first()
+    shop_name = shop.name if shop else getattr(settings, "SHOP_NAME", "Arul Jothi")
+    shop_gstin = shop.gstin if shop else getattr(settings, "SHOP_GSTIN", "33AABCA8812R1Z5")
+    shop_address = shop.address if shop else getattr(settings, "SHOP_ADDRESS", "Chennai, Tamil Nadu")
+    shop_phone = shop.phone if shop else getattr(settings, "SHOP_PHONE", "+919876543210")
 
     elements.append(Paragraph(f"<b>{shop_name}</b> — TAX INVOICE", styles["Title"]))
     elements.append(
         Paragraph(
-            f"GSTIN: {shop_gstin} | Phone: {shop_phone}<br/>{shop_address}",
+            f"Genuine Parts. Every Ride. | GSTIN: {shop_gstin} | Phone: {shop_phone}<br/>{shop_address}",
             styles["Normal"],
         )
     )
     elements.append(Spacer(1, 6 * mm))
 
+    wa_phone = order.whatsapp_number or order.customer_phone or "-"
     meta_data = [
         ["Invoice No:", invoice.invoice_number, "Order No:", order.order_number],
         ["Date:", invoice.issued_at.strftime("%d %b %Y %H:%M"), "Source:", order.source.upper()],
-        ["Customer:", order.customer_name, "Phone:", order.customer_phone or "-"],
+        ["Customer:", order.customer_name, "WhatsApp:", wa_phone],
         ["Fulfillment:", order.fulfillment_type.title(), "Payment:", order.payment_status.upper()],
     ]
     meta_table = Table(meta_data, colWidths=[28 * mm, 62 * mm, 28 * mm, 62 * mm])
@@ -104,6 +107,7 @@ def generate_invoice_pdf_bytes(invoice: Invoice) -> bytes:
         ["CGST:", f"Rs.{order.cgst_amount}"],
         ["SGST:", f"Rs.{order.sgst_amount}"],
         ["IGST:", f"Rs.{order.igst_amount}"],
+        ["Delivery Fee:", f"Rs.{order.delivery_fee}"],
         ["Discount:", f"- Rs.{order.discount_amount}"],
         ["Grand Total:", f"Rs.{order.total_amount}"],
     ]
@@ -114,7 +118,7 @@ def generate_invoice_pdf_bytes(invoice: Invoice) -> bytes:
                 ("FONTSIZE", (0, 0), (-1, -1), 9),
                 ("ALIGN", (1, 0), (1, -1), "RIGHT"),
                 ("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold"),
-                ("BACKGROUND", (0, -1), (-1, -1), colors.HexColor("#FFF1E8")),
+                ("BACKGROUND", (0, -1), (-1, -1), colors.HexColor("#ECEEFF")),
                 ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#D0D5DD")),
                 ("PADDING", (0, 0), (-1, -1), 5),
             ]
@@ -124,7 +128,7 @@ def generate_invoice_pdf_bytes(invoice: Invoice) -> bytes:
     elements.append(Spacer(1, 8 * mm))
     elements.append(
         Paragraph(
-            "Thank you for choosing MotoSpare! Warranty claims require this tax invoice.",
+            "Thank you for choosing Arul Jothi (Genuine Parts. Every Ride.)! Warranty claims require this GST invoice.",
             styles["Italic"],
         )
     )

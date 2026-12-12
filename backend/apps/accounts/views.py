@@ -18,17 +18,56 @@ from apps.accounts.serializers import (
     LoginSerializer,
     LogoutSerializer,
     RegisterSerializer,
+    SendOTPSerializer,
     StaffManageSerializer,
     UserSerializer,
+    VerifyOTPSerializer,
 )
 from apps.accounts.services import (
     authenticate_user,
     blacklist_refresh_token,
     register_user,
     save_address,
+    send_phone_otp,
+    verify_phone_otp,
 )
 from apps.core.permissions import IsShopkeeper, IsShopkeeperOrStaff
 from apps.core.throttles import AuthRateThrottle
+
+
+class SendOTPView(APIView):
+    permission_classes = [AllowAny]
+    throttle_classes = [AuthRateThrottle]
+
+    @extend_schema(request=SendOTPSerializer, responses={200: dict}, tags=["Auth"])
+    def post(self, request) -> Response:
+        serializer = SendOTPSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        payload = send_phone_otp(phone=serializer.validated_data["phone"])
+        return Response(payload, status=status.HTTP_200_OK)
+
+
+class VerifyOTPView(APIView):
+    permission_classes = [AllowAny]
+    throttle_classes = [AuthRateThrottle]
+
+    @extend_schema(request=VerifyOTPSerializer, responses={200: dict}, tags=["Auth"])
+    def post(self, request) -> Response:
+        serializer = VerifyOTPSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        res = verify_phone_otp(
+            phone=serializer.validated_data["phone"],
+            otp=serializer.validated_data["otp"],
+        )
+        return Response(
+            {
+                "is_new_user": res["is_new_user"],
+                "phone": res["phone"],
+                "user": UserSerializer(res["user"]).data if res["user"] else None,
+                "tokens": res["tokens"],
+            },
+            status=status.HTTP_200_OK,
+        )
 
 
 class RegisterView(APIView):
@@ -41,9 +80,11 @@ class RegisterView(APIView):
         serializer.is_valid(raise_exception=True)
         user, tokens = register_user(
             phone=serializer.validated_data["phone"],
+            whatsapp_number=serializer.validated_data.get("whatsapp_number") or None,
             email=serializer.validated_data.get("email") or None,
             name=serializer.validated_data["name"],
-            password=serializer.validated_data["password"],
+            password=serializer.validated_data.get("password") or None,
+            bike_model_id=serializer.validated_data.get("bike_model_id"),
         )
         return Response(
             {
@@ -103,6 +144,17 @@ class MeView(APIView):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(serializer.data)
+
+    @extend_schema(request=UserSerializer, responses={200: UserSerializer}, tags=["Auth"])
+    def put(self, request) -> Response:
+        return self.patch(request)
+
+    @extend_schema(responses={200: dict}, tags=["Auth"])
+    def delete(self, request) -> Response:
+        user = request.user
+        user.is_active = False
+        user.save(update_fields=["is_active", "updated_at"])
+        return Response({"detail": "Account deactivated."}, status=status.HTTP_200_OK)
 
 
 class ChangePasswordView(APIView):

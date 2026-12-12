@@ -15,7 +15,8 @@ from apps.billing.services import (
     record_payment_for_order,
     split_gst_taxes,
 )
-from apps.catalog.models import Part
+from apps.billing.whatsapp import dispatch_invoice_whatsapp_async
+from apps.catalog.models import Coupon, CouponType, Part, ShopSettings
 from apps.inventory.models import StockMovement, StockMovementReason
 from apps.orders.models import (
     Cart,
@@ -75,6 +76,41 @@ def add_or_update_cart_item(*, user: User, part_id: int, quantity: int) -> Cart:
     return cart
 
 
+def validate_coupon_for_amount(*, code: str, gross_amount: Decimal) -> tuple[Coupon, Decimal]:
+    """Validate coupon eligibility and compute discount amount server-side."""
+    cleaned = (code or "").strip().upper()
+    if not cleaned:
+        raise ValidationError({"code": "Coupon code is required."})
+    coupon = Coupon.objects.filter(code__iexact=cleaned, is_active=True).first()
+    if coupon is None:
+        raise ValidationError({"code": "Invalid or inactive coupon code."})
+    if coupon.expires_at and coupon.expires_at < timezone.now():
+        raise ValidationError({"code": "This coupon has expired."})
+    if coupon.used_count >= coupon.usage_limit:
+        raise ValidationError({"code": "Coupon usage limit has been reached."})
+    if gross_amount < coupon.min_amount:
+        raise ValidationError(
+            {"code": f"Minimum order of Rs.{coupon.min_amount} required for {coupon.code}."}
+        )
+    if coupon.discount_type == CouponType.PERCENT:
+        raw_disc = (gross_amount * coupon.value) / Decimal("100.00")
+        disc = min(quantize_money(raw_disc), coupon.max_discount)
+    else:
+        disc = min(quantize_money(coupon.value), coupon.max_discount)
+    return coupon, min(disc, gross_amount)
+
+
+def compute_delivery_fee(*, fulfillment_type: str, gross_amount: Decimal) -> Decimal:
+    if fulfillment_type != FulfillmentType.DELIVERY:
+        return Decimal("0.00")
+    shop = ShopSettings.objects.first()
+    if shop is None:
+        return Decimal("0.00") if gross_amount >= Decimal("999.00") else Decimal("49.00")
+    if gross_amount >= shop.free_delivery_above:
+        return Decimal("0.00")
+    return quantize_money(shop.delivery_fee)
+
+
 def _create_order_from_lines(
     *,
     lines: list[tuple[int, int]],  # (part_id, quantity)
@@ -86,6 +122,9 @@ def _create_order_from_lines(
     address_snapshot: dict,
     fulfillment_type: str,
     discount_amount: Decimal,
+    delivery_fee: Decimal = Decimal("0.00"),
+    coupon_code: str = "",
+    whatsapp_number: str = "",
     payment_method: str,
     idempotency_key: str | None,
     notes: str,
@@ -159,7 +198,7 @@ def _create_order_from_lines(
             )
 
         discount = quantize_money(max(Decimal("0.00"), min(discount_amount, gross_total)))
-        net_total = quantize_money(gross_total - discount)
+        net_total = quantize_money(gross_total - discount + delivery_fee)
         cgst, sgst, igst = split_gst_taxes(
             total_tax=total_tax,
             customer_state_code=customer_state_code,
@@ -175,12 +214,15 @@ def _create_order_from_lines(
             customer=customer,
             customer_name=customer_name,
             customer_phone=customer_phone,
+            whatsapp_number=whatsapp_number or customer_phone,
             customer_state_code=customer_state_code,
             address_snapshot=address_snapshot,
             fulfillment_type=fulfillment_type,
             status=initial_status,
             subtotal=subtotal,
             discount_amount=discount,
+            delivery_fee=delivery_fee,
+            coupon_code=coupon_code,
             cgst_amount=cgst,
             sgst_amount=sgst,
             igst_amount=igst,
@@ -225,7 +267,7 @@ def _create_order_from_lines(
             )
 
         record_payment_for_order(order=order, method=payment_method)
-        generate_invoice_for_order(order)
+        invoice = generate_invoice_for_order(order)
 
         if customer is not None:
             profile, _ = CustomerProfile.objects.get_or_create(user=customer)
@@ -235,9 +277,12 @@ def _create_order_from_lines(
             )
 
         transaction.on_commit(
-            lambda: _broadcast_order_and_stock(
-                order_id=order.id,
-                part_ids=changed_part_ids,
+            lambda: (
+                _broadcast_order_and_stock(
+                    order_id=order.id,
+                    part_ids=changed_part_ids,
+                ),
+                dispatch_invoice_whatsapp_async(invoice.id),
             )
         )
 
@@ -250,6 +295,8 @@ def checkout_from_cart(
     address_id: int | None,
     fulfillment_type: str,
     payment_method: str = "upi",
+    coupon_code: str = "",
+    whatsapp_number: str = "",
     notes: str = "",
 ) -> Order:
     """Atomically convert user's cart into a paid Order + Invoice."""
@@ -278,6 +325,26 @@ def checkout_from_cart(
                 "pincode": addr.pincode,
             }
 
+        gross_total = sum(
+            (ci.part.price * ci.quantity for ci in cart_items),
+            Decimal("0.00"),
+        )
+        discount_amount = Decimal("0.00")
+        applied_code = ""
+        if coupon_code.strip():
+            coupon, discount_amount = validate_coupon_for_amount(
+                code=coupon_code,
+                gross_amount=gross_total,
+            )
+            applied_code = coupon.code
+            Coupon.objects.filter(pk=coupon.pk).update(used_count=F("used_count") + 1)
+
+        delivery_fee = compute_delivery_fee(
+            fulfillment_type=fulfillment_type,
+            gross_amount=gross_total,
+        )
+        resolved_wa = (whatsapp_number or user.whatsapp_number or user.phone).strip()
+
         lines = [(ci.part_id, ci.quantity) for ci in cart_items]
         order = _create_order_from_lines(
             lines=lines,
@@ -288,7 +355,10 @@ def checkout_from_cart(
             customer_state_code="33",
             address_snapshot=address_snapshot,
             fulfillment_type=fulfillment_type,
-            discount_amount=Decimal("0.00"),
+            discount_amount=discount_amount,
+            delivery_fee=delivery_fee,
+            coupon_code=applied_code,
+            whatsapp_number=resolved_wa,
             payment_method=payment_method,
             idempotency_key=None,
             notes=notes,
@@ -296,6 +366,24 @@ def checkout_from_cart(
         )
         cart.items.all().delete()
     return order
+
+
+def reorder_to_cart(*, user: User, order: Order) -> Cart:
+    """Copy all in-stock items from a previous order back into the customer's cart."""
+    with transaction.atomic():
+        cart = get_or_create_cart(user)
+        for oi in order.items.select_related("part").all():
+            if oi.part and oi.part.is_active and oi.part.stock > 0:
+                target_qty = min(oi.quantity, oi.part.stock)
+                item, created = CartItem.objects.get_or_create(
+                    cart=cart,
+                    part=oi.part,
+                    defaults={"quantity": target_qty},
+                )
+                if not created:
+                    item.quantity = min(item.quantity + target_qty, oi.part.stock)
+                    item.save(update_fields=["quantity"])
+        return get_or_create_cart(user)
 
 
 def create_pos_bill(

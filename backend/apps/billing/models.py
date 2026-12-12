@@ -21,11 +21,27 @@ class Payment(models.Model):
         return f"{self.transaction_id} ({self.status})"
 
 
+class WhatsappDeliveryStatus(models.TextChoices):
+    PENDING = "pending", "Pending"
+    SENT = "sent", "Sent"
+    FAILED = "failed", "Failed"
+
+
 class Invoice(models.Model):
     order = models.OneToOneField(Order, on_delete=models.CASCADE, related_name="invoice")
     invoice_number = models.CharField(max_length=32, unique=True, db_index=True)
     issued_at = models.DateTimeField(auto_now_add=True)
     gst_breakup = models.JSONField(default=dict, blank=True)
+    pdf_file = models.FileField(upload_to="invoices/", null=True, blank=True)
+    whatsapp_status = models.CharField(
+        max_length=20,
+        choices=WhatsappDeliveryStatus.choices,
+        default=WhatsappDeliveryStatus.PENDING,
+    )
+    whatsapp_message_id = models.CharField(max_length=120, blank=True, default="")
+    sent_at = models.DateTimeField(null=True, blank=True)
+    retry_count = models.PositiveSmallIntegerField(default=0)
+    last_error = models.CharField(max_length=255, blank=True, default="")
 
     class Meta:
         ordering = ["-issued_at"]

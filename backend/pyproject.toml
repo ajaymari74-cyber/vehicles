@@ -3,6 +3,7 @@ target-version = "py312"
 line-length = 100
 exclude = [
     ".venv",
+    "vendor",
     "*/migrations/*",
 ]
 
