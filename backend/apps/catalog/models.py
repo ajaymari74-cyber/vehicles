@@ -424,6 +424,8 @@ class Banner(models.Model):
     image_url = models.CharField(max_length=300, blank=True, default="")
     link_type = models.CharField(max_length=32, default="category")
     link_value = models.CharField(max_length=120, blank=True, default="")
+    starts_at = models.DateTimeField(null=True, blank=True)
+    ends_at = models.DateTimeField(null=True, blank=True)
     sort_order = models.PositiveIntegerField(default=0)
     is_active = models.BooleanField(default=True)
 
@@ -466,14 +468,35 @@ class CMSPage(models.Model):
 
 
 class ShopSettings(models.Model):
-    name = models.CharField(max_length=140, default="Arul Jothi")
-    tagline = models.CharField(max_length=160, default="Genuine Parts. Every Ride.")
-    address = models.TextField(default="124 Anna Salai, Chennai, Tamil Nadu 600002")
-    phone = models.CharField(max_length=20, default="+919876543210")
-    whatsapp = models.CharField(max_length=20, default="+919876543210")
-    email = models.EmailField(default="support@aruljothi.in")
-    gstin = models.CharField(max_length=20, default="33AABCA8812R1Z5")
-    hours = models.CharField(max_length=120, default="Mon - Sat: 9:00 AM - 8:30 PM")
+    name = models.CharField(max_length=140, default="Aruljothi Auto Spares")
+    tamil_name = models.CharField(max_length=160, blank=True, default="அருள் ஜோதி ஆட்டோ ஸ்பேர்ஸ்")
+    tagline = models.CharField(max_length=160, default="All Bike Spare Parts Under One Roof")
+    slogan = models.CharField(max_length=160, blank=True, default="Ride Safe... Ride Better...")
+    tamil_slogan = models.CharField(
+        max_length=200,
+        blank=True,
+        default="உங்கள் நம்பிக்கையான ஆட்டோ ஸ்பேர் பார்ட்னர்!",
+    )
+    address = models.TextField(default="Opposite SK Jewellery, 49, TVR Road, Lakshmangudi")
+    tamil_address = models.TextField(
+        blank=True,
+        default="SK Jewellery எதிரில், 49, TVR Road, லட்சுமாங்குடி",
+    )
+    phone = models.CharField(max_length=20, default="7708805630")
+    whatsapp = models.CharField(max_length=20, default="8056992976")
+    email = models.EmailField(blank=True, default="")
+    gstin = models.CharField(max_length=20, blank=True, default="")
+    hours = models.CharField(max_length=120, blank=True, default="")
+    maps_url = models.CharField(max_length=400, blank=True, default="")
+    stocked_brands = models.CharField(
+        max_length=300,
+        blank=True,
+        default="Royal Enfield, Honda, Bajaj, TVS, Yamaha, KTM",
+    )
+    delivery_policy = models.TextField(blank=True, default="")
+    return_window = models.CharField(max_length=80, blank=True, default="")
+    refund_timeline = models.CharField(max_length=80, blank=True, default="")
+    warranty_policy = models.TextField(blank=True, default="")
     delivery_fee = models.DecimalField(max_digits=8, decimal_places=2, default=Decimal("49.00"))
     free_delivery_above = models.DecimalField(
         max_digits=10,
@@ -564,6 +587,37 @@ class AuditLog(models.Model):
     entity_id = models.CharField(max_length=64, blank=True, default="")
     before = models.JSONField(default=dict, blank=True)
     after = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
+class EnquiryType(models.TextChoices):
+    GENERAL = "general", "General Enquiry"
+    DELETION = "deletion", "Account Deletion Request"
+
+
+class ShopEnquiry(models.Model):
+    """Customer contact enquiries & store-compliant account deletion requests."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="shop_enquiries",
+    )
+    enquiry_type = models.CharField(
+        max_length=20,
+        choices=EnquiryType.choices,
+        default=EnquiryType.GENERAL,
+        db_index=True,
+    )
+    name = models.CharField(max_length=120)
+    phone = models.CharField(max_length=24)
+    message = models.TextField()
+    is_resolved = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
 
     class Meta:

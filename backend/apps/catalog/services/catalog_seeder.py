@@ -737,15 +737,20 @@ def seed_indian_catalog(*, fetch_images: bool = False) -> dict[str, int]:
         "/media/banners/banner_brakes.webp",
         "/media/banners/banner_pickup.webp",
     ]
+    # Remove legacy placeholder banners containing old fake % discount copy
+    Banner.objects.filter(title="COMPLETE SERVICE KITS").delete()
     for b_idx, (title, subtitle, ltype, lval, _accent) in enumerate(BANNERS_SEED, start=1):
         img_path = banner_images[(b_idx - 1) % len(banner_images)]
-        banner_obj, _ = Banner.objects.get_or_create(
+        ends_at = timezone.now() + timedelta(days=16) if "GRAND OPENING" in title else None
+        banner_obj, created = Banner.objects.get_or_create(
             title=title,
             defaults={
                 "subtitle": subtitle,
                 "image_url": img_path,
                 "link_type": ltype,
                 "link_value": lval,
+                "starts_at": timezone.now() if "GRAND OPENING" in title else None,
+                "ends_at": ends_at,
                 "sort_order": b_idx,
                 "is_active": True,
             },
@@ -766,30 +771,61 @@ def seed_indian_catalog(*, fetch_images: bool = False) -> dict[str, int]:
             },
         )
     for slug, title, content in CMS_SEED:
-        CMSPage.objects.get_or_create(
+        page, created = CMSPage.objects.get_or_create(
             slug=slug,
             defaults={"title": title, "content": content},
         )
-    ShopSettings.objects.get_or_create(
+        if not created and ("Chennai" in page.content or "Arul Jothi" in page.content):
+            page.title = title
+            page.content = content
+            page.save(update_fields=["title", "content", "updated_at"])
+
+    shop, created = ShopSettings.objects.get_or_create(
         id=1,
         defaults={
-            "name": "Arul Jothi",
-            "tagline": "Genuine Parts. Every Ride.",
-            "address": "124 Anna Salai, Chennai, Tamil Nadu 600002",
-            "phone": "+919876543210",
-            "whatsapp": "+919876543210",
-            "email": "support@aruljothi.in",
-            "gstin": "33AABCA8812R1Z5",
-            "hours": "Mon - Sat: 9:00 AM - 8:30 PM",
+            "name": "Aruljothi Auto Spares",
+            "tamil_name": "அருள் ஜோதி ஆட்டோ ஸ்பேர்ஸ்",
+            "tagline": "All Bike Spare Parts Under One Roof",
+            "slogan": "Ride Safe... Ride Better...",
+            "tamil_slogan": "உங்கள் நம்பிக்கையான ஆட்டோ ஸ்பேர் பார்ட்னர்!",
+            "address": "Opposite SK Jewellery, 49, TVR Road, Lakshmangudi",
+            "tamil_address": "SK Jewellery எதிரில், 49, TVR Road, லட்சுமாங்குடி",
+            "phone": "7708805630",
+            "whatsapp": "8056992976",
+            "email": "",
+            "gstin": "",
+            "hours": "",
+            "stocked_brands": "Royal Enfield, Honda, Bajaj, TVS, Yamaha, KTM",
             "delivery_fee": Decimal("49.00"),
             "free_delivery_above": Decimal("999.00"),
             "social_links": {
-                "instagram": "https://instagram.com/aruljothispares",
-                "youtube": "https://youtube.com/@aruljothispares",
-                "facebook": "https://facebook.com/aruljothispares",
+                "opening_date": "15.12.2026",
+                "opening_time": "10:45 AM to 11:45 AM",
+                "town_city": "Lakshmangudi",
             },
         },
     )
+    if not created and (shop.name == "Arul Jothi" or "Chennai" in shop.address):
+        shop.name = "Aruljothi Auto Spares"
+        shop.tamil_name = "அருள் ஜோதி ஆட்டோ ஸ்பேர்ஸ்"
+        shop.tagline = "All Bike Spare Parts Under One Roof"
+        shop.slogan = "Ride Safe... Ride Better..."
+        shop.tamil_slogan = "உங்கள் நம்பிக்கையான ஆட்டோ ஸ்பேர் பார்ட்னர்!"
+        shop.address = "Opposite SK Jewellery, 49, TVR Road, Lakshmangudi"
+        shop.tamil_address = "SK Jewellery எதிரில், 49, TVR Road, லட்சுமாங்குடி"
+        shop.phone = "7708805630"
+        shop.whatsapp = "8056992976"
+        shop.email = ""
+        shop.gstin = ""
+        shop.hours = ""
+        shop.stocked_brands = "Royal Enfield, Honda, Bajaj, TVS, Yamaha, KTM"
+        shop.social_links = {
+            **(shop.social_links or {}),
+            "opening_date": "15.12.2026",
+            "opening_time": "10:45 AM to 11:45 AM",
+            "town_city": "Lakshmangudi",
+        }
+        shop.save()
 
     sample_low = Part.objects.filter(stock__lte=5).first()
     if sample_low and not UpcomingStock.objects.exists():

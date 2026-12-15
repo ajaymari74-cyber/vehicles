@@ -20,6 +20,7 @@ from apps.catalog.models import (
     PartRequest,
     PartVariant,
     Review,
+    ShopEnquiry,
     ShopSettings,
     UpcomingStock,
     UpcomingStockStatus,
@@ -618,6 +619,8 @@ class BannerSerializer(serializers.ModelSerializer):
             "image_url",
             "link_type",
             "link_value",
+            "starts_at",
+            "ends_at",
             "sort_order",
             "is_active",
         ]
@@ -687,13 +690,23 @@ class ShopSettingsSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "name",
+            "tamil_name",
             "tagline",
+            "slogan",
+            "tamil_slogan",
             "address",
+            "tamil_address",
             "phone",
             "whatsapp",
             "email",
             "gstin",
             "hours",
+            "maps_url",
+            "stocked_brands",
+            "delivery_policy",
+            "return_window",
+            "refund_timeline",
+            "warranty_policy",
             "delivery_fee",
             "free_delivery_above",
             "logo_url",
@@ -710,18 +723,43 @@ class ShopSettingsWriteSerializer(serializers.ModelSerializer):
         model = ShopSettings
         fields = [
             "name",
+            "tamil_name",
             "tagline",
+            "slogan",
+            "tamil_slogan",
             "address",
+            "tamil_address",
             "phone",
             "whatsapp",
             "email",
             "gstin",
             "hours",
+            "maps_url",
+            "stocked_brands",
+            "delivery_policy",
+            "return_window",
+            "refund_timeline",
+            "warranty_policy",
             "delivery_fee",
             "free_delivery_above",
             "logo_url",
             "social_links",
         ]
+
+
+class ShopEnquirySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ShopEnquiry
+        fields = [
+            "id",
+            "enquiry_type",
+            "name",
+            "phone",
+            "message",
+            "is_resolved",
+            "created_at",
+        ]
+        read_only_fields = ["id", "is_resolved", "created_at"]
 
 
 class CouponSerializer(serializers.ModelSerializer):

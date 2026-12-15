@@ -74,17 +74,17 @@ def send_invoice_whatsapp(invoice: Invoice, *, max_retries: int = 3) -> bool:
             "link": pdf_url,
             "filename": f"{invoice.invoice_number}.pdf",
             "caption": (
-                f"Arul Jothi Tax Invoice {invoice.invoice_number} "
+                f"Aruljothi Auto Spares Tax Invoice {invoice.invoice_number} "
                 f"for Order {order.order_number} (Rs.{order.total_amount}). "
-                "Genuine Parts. Every Ride."
+                "Ride Safe... Ride Better..."
             ),
         }
     else:
         payload["text"] = {
             "body": (
-                f"Arul Jothi Tax Invoice {invoice.invoice_number} "
+                f"Aruljothi Auto Spares Tax Invoice {invoice.invoice_number} "
                 f"for Order {order.order_number} — Total Rs.{order.total_amount}. "
-                "Thank you for riding with Arul Jothi!"
+                "Ride Safe... Ride Better..."
             )
         }
 

@@ -79,7 +79,7 @@ def test_phase2_browse_home_search_reviews_cms_and_shelf_visibility() -> None:
     assert len(home.data["brands"]) >= 10
     assert len(home.data["banners"]) >= 1
     assert len(home.data["arriving_soon"]) >= 1
-    assert home.data["shop_info"]["name"] == "Arul Jothi"
+    assert home.data["shop_info"]["name"] == "Aruljothi Auto Spares"
     # Customers / anonymous users must NEVER see internal warehouse shelf/rack fields
     sample_home_part = home.data["popular_parts"][0]
     assert "shelf_no" not in sample_home_part
@@ -121,7 +121,7 @@ def test_phase2_browse_home_search_reviews_cms_and_shelf_visibility() -> None:
 
     cms = anon.get("/api/cms/terms/")
     assert cms.status_code == status.HTTP_200_OK
-    assert "Arul Jothi" in cms.data["content"] or cms.data["title"]
+    assert "Aruljothi Auto Spares" in cms.data["content"] or cms.data["title"]
 
 
 @pytest.mark.django_db
@@ -435,3 +435,51 @@ def test_customer_and_staff_never_see_cost_price_or_margin() -> None:
         payload_str = str(r.data)
         for key in forbidden:
             assert f"'{key}'" not in payload_str
+
+
+@pytest.mark.django_db
+def test_shop_enquiry_banner_schedule_and_company_info() -> None:
+    from datetime import timedelta
+    from django.utils import timezone
+    from apps.catalog.models import Banner
+
+    call_command("seed_demo_data")
+    anon = APIClient()
+    info = anon.get("/api/v1/shop-info/")
+    assert info.status_code == status.HTTP_200_OK
+    assert info.data["name"] == "Aruljothi Auto Spares"
+    assert "Lakshmangudi" in info.data["address"]
+    assert info.data["phone"] == "7708805630"
+    assert info.data["whatsapp"] == "8056992976"
+
+    # Expired banner is hidden from public banners list
+    expired = Banner.objects.create(
+        title="EXPIRED TEST BANNER",
+        subtitle="Should not show publicly",
+        ends_at=timezone.now() - timedelta(days=1),
+        is_active=True,
+    )
+    pub_banners = anon.get("/api/v1/banners/")
+    assert pub_banners.status_code == status.HTTP_200_OK
+    assert all(b["id"] != expired.id for b in pub_banners.data)
+
+    # Rate-limited enquiry & account deletion request endpoint
+    res = anon.post(
+        "/api/v1/shop-enquiry/",
+        {
+            "name": "Karthik",
+            "phone": "+919876543210",
+            "message": "Need account deletion",
+            "enquiry_type": "deletion",
+        },
+        format="json",
+    )
+    assert res.status_code == status.HTTP_201_CREATED
+    assert res.data["enquiry_type"] == "deletion"
+
+    shopkeeper = User.objects.filter(role=UserRole.SHOPKEEPER).first()
+    adm = APIClient()
+    adm.force_authenticate(user=shopkeeper)
+    adm_list = adm.get("/api/v1/admin/shop-enquiries/")
+    assert adm_list.status_code == status.HTTP_200_OK
+    assert any(item["enquiry_type"] == "deletion" for item in adm_list.data)

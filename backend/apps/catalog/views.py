@@ -32,6 +32,7 @@ from apps.catalog.models import (
     PartCategory,
     PartRequest,
     Review,
+    ShopEnquiry,
     ShopSettings,
     UpcomingStock,
     UpcomingStockStatus,
@@ -52,6 +53,7 @@ from apps.catalog.serializers import (
     PartRequestSerializer,
     PartWriteSerializer,
     ReviewSerializer,
+    ShopEnquirySerializer,
     ShopSettingsSerializer,
     ShopSettingsWriteSerializer,
     UpcomingStockSerializer,
@@ -623,7 +625,13 @@ class HomeFeedView(APIView):
         if variant_id:
             ctx["variant_id"] = variant_id
 
-        banners = Banner.objects.filter(is_active=True).order_by("sort_order", "id")
+        now_dt = timezone.now()
+        banners = (
+            Banner.objects.filter(is_active=True)
+            .filter(Q(starts_at__isnull=True) | Q(starts_at__lte=now_dt))
+            .filter(Q(ends_at__isnull=True) | Q(ends_at__gte=now_dt))
+            .order_by("sort_order", "id")
+        )
         brands = (
             Brand.objects.select_related("vehicle_type")
             .annotate(model_count_annotated=Count("models"))
@@ -1004,6 +1012,48 @@ class BannerViewSet(viewsets.ModelViewSet):
     serializer_class = BannerSerializer
     permission_classes = [IsShopkeeperOrReadOnly]
     pagination_class = None
+
+    def get_queryset(self):
+        qs = Banner.objects.all()
+        user = getattr(self.request, "user", None)
+        if user and user.is_authenticated and getattr(user, "role", None) in ("shopkeeper", "admin"):
+            return qs
+        now_dt = timezone.now()
+        return qs.filter(is_active=True).filter(
+            Q(starts_at__isnull=True) | Q(starts_at__lte=now_dt)
+        ).filter(Q(ends_at__isnull=True) | Q(ends_at__gte=now_dt))
+
+
+class ShopEnquiryView(APIView):
+    """Rate-limited public contact enquiry & account deletion request endpoint."""
+
+    permission_classes = [AllowAny]
+
+    def post(self, request) -> Response:
+        from apps.core.throttles import AuthRateThrottle
+
+        throttle = AuthRateThrottle()
+        if not throttle.allow_request(request, self):
+            return Response(
+                {"detail": "Too many enquiries sent. Please try again later."},
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+        serializer = ShopEnquirySerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        enquiry = serializer.save(
+            user=request.user if request.user.is_authenticated else None,
+        )
+        return Response(ShopEnquirySerializer(enquiry).data, status=status.HTTP_201_CREATED)
+
+
+class ShopEnquiryListView(APIView):
+    """Admin list of customer enquiries and deletion requests."""
+
+    permission_classes = [IsShopkeeper]
+
+    def get(self, request) -> Response:
+        qs = ShopEnquiry.objects.all()[:100]
+        return Response(ShopEnquirySerializer(qs, many=True).data)
 
 
 class CouponViewSet(viewsets.ModelViewSet):

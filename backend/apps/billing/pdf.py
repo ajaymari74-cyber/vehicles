@@ -28,15 +28,20 @@ def generate_invoice_pdf_bytes(invoice: Invoice) -> bytes:
     elements = []
 
     shop = ShopSettings.objects.first()
-    shop_name = shop.name if shop else getattr(settings, "SHOP_NAME", "Arul Jothi")
-    shop_gstin = shop.gstin if shop else getattr(settings, "SHOP_GSTIN", "33AABCA8812R1Z5")
-    shop_address = shop.address if shop else getattr(settings, "SHOP_ADDRESS", "Chennai, Tamil Nadu")
-    shop_phone = shop.phone if shop else getattr(settings, "SHOP_PHONE", "+919876543210")
+    shop_name = shop.name if shop else getattr(settings, "SHOP_NAME", "Aruljothi Auto Spares")
+    shop_tagline = shop.tagline if shop else "All Bike Spare Parts Under One Roof"
+    shop_gstin = (shop.gstin if shop else getattr(settings, "SHOP_GSTIN", "")) or "Pending Confirmation"
+    shop_address = (
+        shop.address
+        if shop
+        else getattr(settings, "SHOP_ADDRESS", "Opposite SK Jewellery, 49, TVR Road, Lakshmangudi")
+    )
+    shop_phone = shop.phone if shop else getattr(settings, "SHOP_PHONE", "7708805630")
 
     elements.append(Paragraph(f"<b>{shop_name}</b> — TAX INVOICE", styles["Title"]))
     elements.append(
         Paragraph(
-            f"Genuine Parts. Every Ride. | GSTIN: {shop_gstin} | Phone: {shop_phone}<br/>{shop_address}",
+            f"{shop_tagline} | GSTIN: {shop_gstin} | Phone: {shop_phone}<br/>{shop_address}",
             styles["Normal"],
         )
     )
@@ -128,7 +133,7 @@ def generate_invoice_pdf_bytes(invoice: Invoice) -> bytes:
     elements.append(Spacer(1, 8 * mm))
     elements.append(
         Paragraph(
-            "Thank you for choosing Arul Jothi (Genuine Parts. Every Ride.)! Warranty claims require this GST invoice.",
+            f"Thank you for choosing {shop_name} ({shop_tagline})! Ride Safe... Ride Better...",
             styles["Italic"],
         )
     )

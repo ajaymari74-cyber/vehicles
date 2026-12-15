@@ -342,33 +342,36 @@ COUPONS_SEED = [
 ]
 
 BANNERS_SEED = [
-    ("GENUINE OEM BIKE SPARES", "100% authentic parts for Hero, Honda, TVS, Bajaj & Royal Enfield", "category", "Engine Oil", "#5B5FEF"),
-    ("COMPLETE SERVICE KITS", "Engine Oil + Air Filter + Spark Plug combos up to 20% off", "category", "Engine & Filters", "#22C55E"),
-    ("TOURING & CRASH PROTECTION", "Crash guards, saddlebags, fog lights & mobile holders in stock", "category", "Accessories", "#F59E0B"),
-    ("INSTANT WHATSAPP GST INVOICES", "Order online & receive your GST invoice PDF right on WhatsApp", "category", "Brakes", "#8F94FF"),
-    ("MONSOON TYRE & BRAKE SALE", "MRF, CEAT, Brembo sintered pads & dot-4 fluid ready to dispatch", "category", "Tyres & Wheels", "#38BDF8"),
+    ("GRAND OPENING • 15.12.2026", "Aruljothi Auto Spares — 10:45 AM to 11:45 AM, Opposite SK Jewellery, 49 TVR Road, Lakshmangudi", "brand", "Royal Enfield", "#0B2A6B"),
+    ("GENUINE QUALITY PARTS", "Original spares stocked for Royal Enfield, Honda, Bajaj, TVS, Yamaha & KTM", "category", "Mechanical & Engine Spare Parts", "#0B2A6B"),
+    ("BEST PRICE GUARANTEE", "Fair showroom pricing with GST invoice & transparent MRP on every part", "category", "Oils, Lubricants & Fluids", "#F5B700"),
+    ("FAST STORE PICKUP", "Order ahead and collect right from our Lakshmangudi counter", "category", "Braking & Suspension Parts", "#1D4ED8"),
+    ("BRAKE & SERVICE CARE", "Pads, discs, air & oil filters, cables and engine oils ready in stock", "category", "Braking & Suspension Parts", "#C81E1E"),
+    ("NEW ARRIVALS", "Latest two-wheeler spares, electricals, batteries and body panels in store", "category", "Electronic & Electrical Accessories", "#0B2A6B"),
+    ("SHOP BY BRAND", "Find exact fitment spares for your two-wheeler model under one roof", "brand", "Honda", "#0B2A6B"),
 ]
 
+# DRAFT LEGAL & INFO TEXT — review and confirm [CONFIRM] placeholders before launch.
 CMS_SEED = [
     (
         "terms",
         "Terms and Conditions",
-        "## Terms and Conditions\n\nWelcome to **Arul Jothi** (*Genuine Parts. Every Ride.*). By browsing or ordering motorcycle spare parts and accessories via the Arul Jothi mobile application, you agree to these terms.\n\n### 1. Product Fitment & Compatibility\nVerify your bike brand, model, and year under **My Bikes** before placing an order. Compatibility badges highlight verified OEM fitments.\n\n### 2. Pricing & GST\nAll displayed prices include applicable Indian GST (18% or 28% per HSN classification). Digital GST tax invoices are automatically issued and delivered to your registered WhatsApp number.\n\n### 3. Warranty\nGenuine parts carry manufacturer/showroom warranty as listed on each item's specification card.",
+        "## Terms and Conditions (Draft)\n\nWelcome to **Aruljothi Auto Spares** (*All Bike Spare Parts Under One Roof*).\n\n### 1. App Use & Accounts\nYou are responsible for keeping your account credentials accurate and up to date.\n\n### 2. Pricing, Compatibility & Stock\nVerify your motorcycle or scooter brand and model before ordering. Displayed availability and prices apply at order confirmation.\n\n### 3. Delivery & Store Pickup\nOrders may be collected via Store Pickup (**Opposite SK Jewellery, 49, TVR Road, Lakshmangudi**) or delivered where supported ([CONFIRM delivery area & charges]).\n\n### 4. Warranty & Liability\nWarranty applies per manufacturer/item terms ([CONFIRM warranty details]). Liability is limited to the order value.\n\n### 5. Governing Law\nGoverned by the laws of India, jurisdiction: [CONFIRM district/state].",
     ),
     (
         "privacy",
         "Privacy Policy",
-        "## Privacy Policy\n\n**Arul Jothi** respects your privacy and protects your account information.\n\n### Data We Collect\n- Mobile phone number & WhatsApp number for OTP authentication, order updates, and automated GST invoice delivery.\n- Delivery addresses & saved two-wheeler models for faster fitment filtering.\n\n### Payment Security\nOnline payments are processed through Razorpay's PCI-DSS compliant gateway. Arul Jothi never stores your card CVV or UPI PIN.",
+        "## Privacy Policy (Draft)\n\n**Aruljothi Auto Spares** respects your privacy.\n\n### 1. Data We Collect\n- Mobile phone & WhatsApp number (OTP login, order updates, GST invoice delivery)\n- Email (optional), delivery addresses, order history, and basic device info\n\n### 2. Purpose & Protection\nData is used strictly for fulfilling orders, issuing GST invoices, WhatsApp invoice delivery, and support.\n\n### 3. Third Parties\nInfrastructure hosting and WhatsApp Cloud API are used solely to deliver invoices and notifications.\n\n### 4. Your Rights & Contact\nContact us at **7708805630** or WhatsApp **8056992976** (Email: [CONFIRM Email]) to update information or request account deletion.",
     ),
     (
         "refund",
         "Cancellation & Refund Policy",
-        "## Cancellation & Refund Policy\n\n### 1. Order Cancellation\nOrders can be cancelled directly from **My Orders** before packing starts.\n\n### 2. Returns & Replacements\nUnused parts in original unopened OEM packaging may be exchanged or returned within 7 days of delivery/pickup.\n\n### 3. Refunds\nApproved online payment refunds are credited to the original payment method within 3–5 business days.",
+        "## Cancellation & Refund Policy (Draft)\n\n### 1. Eligible Returns\nWrong or defective two-wheeler parts may be returned within **[CONFIRM return window, e.g. 7 days]** in unused, original packaging with the GST invoice.\n\n### 2. Non-Returnable Items\nElectrical/electronic parts once installed, opened oil seals, and custom-ordered spares are non-returnable unless defective on arrival.\n\n### 3. Refunds\nApproved refunds are processed to the original payment method or counter cash within **[CONFIRM refund timeline, e.g. 5-7 working days]**.",
     ),
     (
         "about",
         "About Us",
-        "## About Arul Jothi\n\n**Arul Jothi — Genuine Parts. Every Ride.**\n\nServing riders, mechanics, and workshops with 100% genuine motorcycle and scooter spare parts, engine oils, tyres, electricals, and touring accessories across all major Indian two-wheeler brands.\n\n- **Store:** 124 Anna Salai, Chennai, Tamil Nadu 600002\n- **Hours:** Mon – Sat, 9:00 AM – 8:30 PM\n- **WhatsApp Desk:** +91 98765 43210",
+        "## About Aruljothi Auto Spares\n\n**அருள் ஜோதி ஆட்டோ ஸ்பேர்ஸ் — Aruljothi Auto Spares**\n*All Bike Spare Parts Under One Roof · Ride Safe... Ride Better...*\n\n- **Address:** Opposite SK Jewellery, 49, TVR Road, Lakshmangudi (SK Jewellery எதிரில், 49, TVR Road, லட்சுமாங்குடி)\n- **Grand Opening:** 15.12.2026, 10:45 AM to 11:45 AM\n- **Brands Stocked:** Royal Enfield, Honda, Bajaj, TVS, Yamaha, KTM [CONFIRM Hero/Suzuki]\n- **Call:** 7708805630 | **WhatsApp:** 8056992976 | **GSTIN:** [CONFIRM]",
     ),
 ]
 
