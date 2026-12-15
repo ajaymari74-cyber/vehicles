@@ -11,6 +11,7 @@ cryptography>=43.0
 dj-database-url>=2.2
 python-decouple>=3.8
 Pillow>=10.4
+requests>=2.32
 reportlab>=4.2
 pytest>=8.3
 pytest-django>=4.9

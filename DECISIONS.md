@@ -1,31 +1,16 @@
-# Arul Jothi — Architecture & Design Decisions
+# Arul Jothi v2 — Architecture & Design Decisions
 
-1. **Product Identity & Scope**
-   - Brand name: **Arul Jothi** (`Arul Jothi Bike Spares & Accessories`), Tagline: **"Genuine Parts. Every Ride."**
-   - Scope: Exclusively two-wheelers (commuter, sports, cruiser, adventure, scooters, mopeds, electric two-wheelers) — zero cars, trucks, or tractors.
+1. **Product Scope & Image Provenance**
+   - Brand: **Arul Jothi** (`"Genuine Parts. Every Ride."`), exclusively Indian two-wheelers (motorcycles, scooters, mopeds, electric 2Ws) — zero car data.
+   - `catalog_seed.json` loads **23 brands, 223 bike models (with segment), 10 top categories, and 142 sub-categories**, plus starter demo spare parts/accessories flagged `is_demo=True` with sample prices (`"Sample price - verify before selling"`).
+   - **Image pipeline (`apps/catalog/services/image_fetcher.py`):** Pulls open-license bike model photos, brand logos, category photos, and part images from **Wikimedia Commons / Wikipedia** (plus Pexels/Unsplash when `PEXELS_KEY` / `UNSPLASH_KEY` are configured), converts to multi-size **WebP** (`thumb` 200px, `card` 600px, `detail` 1200px) in `media/`, and records `image_credit` + `image_status` (`ok|fallback|pending`).
+   - **Commercial Notice:** Internet-fetched images carry open-license attribution; for full commercial retail deployment, shop admins should gradually replace starter photos with original in-shop camera photos via the product upload tool or Admin **Image Issues** screen.
 
-2. **Role Preservation & Mapping**
-   - Existing backend roles (`customer`, `staff`, `shopkeeper`) are preserved so all existing JWT tokens, Catalyst AppSail endpoints, and RBAC guards remain backwards-compatible:
-     - `customer`: Customer app (guest-capable browse; login at Cart/Wishlist/Checkout/Orders)
-     - `staff`: Shopkeeper / Counter Staff app (part finder with Shelf/Rack/Bin badge, stock adjust, counter walk-in billing)
-     - `shopkeeper`: Admin / Owner app (full control center; `admin` accepted as an input alias in APIs and routed identically)
-
-3. **OTP Auth + Password Login Compatibility**
-   - Added `/api/auth/send-otp/`, `/api/auth/verify-otp/`, `/api/auth/register/` (phone + name + WhatsApp number + optional email + optional bike model), and `DELETE /api/auth/me/`.
-   - Kept `/api/auth/login/` for email/password fallback and automated smoke tests.
-   - Development OTP defaults to `123456` (`DEV_OTP` env var when `DEBUG=True` or `ALLOW_DEV_OTP=True`); max 5 verification attempts and 5-minute expiry.
-
-4. **Database & API Versioning**
-   - API routes are mounted at both `/api/` (legacy compatibility) and `/api/v1/` (versioned API from spec).
-   - Added catalog/commerce/admin schema extensions on MySQL 8:
-     - `User.whatsapp_number`, `Address.lat/lng`, `PhoneOTP`
-     - `Brand.sort_order/logo`, `PartCategory.image_url/is_active`
-     - `Part`: `part_number`, `specs`, `availability` (`in_stock` | `out_of_stock` | `hidden`), `shelf_no`, `rack_no`, `bin_no`, `warehouse_notes` (omitted from customer responses!)
-     - `PartVariant`, `UpcomingStock`, `NotifyMe`, `Review`, `Banner`, `Coupon`, `CMSPage`, `ShopSettings`
-     - `Order`: `delivery_fee`, `coupon_code`, `whatsapp_number`; `Invoice`: WhatsApp delivery status tracking (`whatsapp_status`, `whatsapp_message_id`, `sent_at`, `retry_count`, `last_error`)
-
-5. **Images Strategy (Fast, Reliable, One-Click Sync)**
-   - `seed_demo` and `fetch_catalog_images` (plus Admin "Fetch / Refresh Images" single-click action) download real photography where reachable and generate crisp studio-grade PNG renders into `backend/media/` (for logos, bikes, categories, banners, and 65+ bike spares/accessories), storing relative/served URLs directly in MySQL so zero broken links occur in offline/mobile environments.
-
-6. **Visual Design System**
-   - Dark-first `#0A0F1C` canvas, `#1B2234` cards, `#262E44` elevated inputs/chips, `#5B5FEF` indigo primary, `#8F94FF` primaryLight, **Rubik** typography (`google_fonts`), rounded `16dp` cards, `28dp` bottom sheets, and system-default theme with Light/Dark/System switch in Profile.
+2. **Unified Auth & Role Matrix**
+   - Single entry point: `Splash -> Onboarding (first launch) -> Login` (Phone + OTP for customers with new-user registration; subtle *"Shop login (Staff / Admin)"* toggle switching the exact same screen to Phone + Password).
+   - `POST /api/v1/auth/login/` handles both Password and OTP logins and returns `role` (`customer`, `staff`, `admin`/`shopkeeper`).
+   - Strict server-side serializer stripping:
+     - **Customers/Anonymous** never receive `cost_price`, `purchase_price`, `shelf_no`, `rack_no`, `bin_no`, `warehouse_notes`, or exact integer `stock` (`stock_status` / `stock_label` returned instead).
+     - **Staff** receive `shelf_no`, `rack_no`, `bin_no`, and exact `stock`, but never `cost_price` or business margin metrics.
+     - **Admin** receives all Staff fields + `cost_price`, `margin_percent`, `supplier_name`, `last_purchased_at`, `last_sold_at`, `sold_30d`, `stock_value`, `is_dead_stock`, and `AuditLog`.
+   - Default fallback if `showcaseview` / `speech_to_text` native plugins are absent offline: implemented custom lightweight coach-mark overlay & mic search prompt using Flutter built-ins so Web, Desktop, and Android builds compile reliably without Play-Services mic blockers.

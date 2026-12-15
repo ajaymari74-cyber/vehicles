@@ -9,6 +9,7 @@ from django.db import models
 class UserRole(models.TextChoices):
     CUSTOMER = "customer", "Customer"
     SHOPKEEPER = "shopkeeper", "Shopkeeper"
+    ADMIN = "admin", "Admin"
     STAFF = "staff", "Staff"
 
 
@@ -86,6 +87,14 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     class Meta:
         ordering = ["-created_at"]
+
+    @property
+    def is_admin(self) -> bool:
+        return self.role in (UserRole.ADMIN, UserRole.SHOPKEEPER) or self.is_superuser
+
+    @property
+    def is_shop_staff(self) -> bool:
+        return self.is_admin or self.role == UserRole.STAFF
 
     def __str__(self) -> str:
         return f"{self.name or self.phone} ({self.role})"

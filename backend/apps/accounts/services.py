@@ -87,6 +87,7 @@ def register_user(
     password: str | None = None,
     name: str,
     whatsapp_number: str | None = None,
+    whatsapp_same_as_phone: bool = True,
     email: str | None = None,
     bike_model_id: int | None = None,
     role: str = UserRole.CUSTOMER,
@@ -97,9 +98,9 @@ def register_user(
 
     normalized_phone = normalize_phone_number(phone)
     normalized_wa = (
-        normalize_phone_number(whatsapp_number)
-        if whatsapp_number and whatsapp_number.strip()
-        else normalized_phone
+        normalized_phone
+        if whatsapp_same_as_phone or not (whatsapp_number and whatsapp_number.strip())
+        else normalize_phone_number(whatsapp_number)
     )
     normalized_email = email.strip().lower() if email else None
     raw_password = password if password else secrets.token_urlsafe(16)

@@ -1,22 +1,14 @@
 """Django-filter definitions for catalog parts."""
+from django.db.models import F, Q
 import django_filters
 
 from apps.catalog.models import Part
 
 
 class PartFilter(django_filters.FilterSet):
-    vehicle_type = django_filters.NumberFilter(
-        field_name="compatible_variants__model__brand__vehicle_type_id",
-        distinct=True,
-    )
-    brand = django_filters.NumberFilter(
-        field_name="compatible_variants__model__brand_id",
-        distinct=True,
-    )
-    model = django_filters.NumberFilter(
-        field_name="compatible_variants__model_id",
-        distinct=True,
-    )
+    vehicle_type = django_filters.NumberFilter(method="filter_vehicle_type")
+    brand = django_filters.NumberFilter(method="filter_brand")
+    model = django_filters.NumberFilter(method="filter_model")
     variant = django_filters.NumberFilter(
         field_name="compatible_variants__id",
         distinct=True,
@@ -43,9 +35,25 @@ class PartFilter(django_filters.FilterSet):
             "variant",
         ]
 
-    def filter_category(self, queryset, name: str, value: int):
-        from django.db.models import Q
+    def filter_vehicle_type(self, queryset, name: str, value: int):
+        return queryset.filter(
+            Q(compatible_models__brand__vehicle_type_id=value)
+            | Q(compatible_variants__model__brand__vehicle_type_id=value)
+        ).distinct()
 
+    def filter_brand(self, queryset, name: str, value: int):
+        return queryset.filter(
+            Q(compatible_models__brand_id=value)
+            | Q(compatible_variants__model__brand_id=value)
+        ).distinct()
+
+    def filter_model(self, queryset, name: str, value: int):
+        return queryset.filter(
+            Q(compatible_models__id=value)
+            | Q(compatible_variants__model_id=value)
+        ).distinct()
+
+    def filter_category(self, queryset, name: str, value: int):
         return queryset.filter(Q(category_id=value) | Q(category__parent_id=value))
 
     def filter_in_stock(self, queryset, name: str, value: bool):
@@ -56,8 +64,6 @@ class PartFilter(django_filters.FilterSet):
         return queryset
 
     def filter_low_stock(self, queryset, name: str, value: bool):
-        from django.db.models import F
-
         if value is True:
             return queryset.filter(stock__lte=F("low_stock_threshold"))
         return queryset

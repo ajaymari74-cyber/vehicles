@@ -89,6 +89,8 @@ class StockMovementReason(models.TextChoices):
     POS_SALE = "pos_sale", "POS Sale"
     PURCHASE = "purchase", "Purchase Received"
     ADJUSTMENT = "adjustment", "Manual Adjustment"
+    STOCKTAKE = "stocktake", "Physical Stocktake"
+    DAMAGE = "damage", "Damage / Write-off"
     RETURN = "return", "Customer Return"
     CANCELLATION = "cancellation", "Order Cancellation"
 

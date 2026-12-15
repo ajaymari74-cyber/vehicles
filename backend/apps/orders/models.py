@@ -167,6 +167,11 @@ class OrderItem(models.Model):
     sku_snapshot = models.CharField(max_length=64)
     hsn_snapshot = models.CharField(max_length=16, default="8708")
     quantity = models.PositiveIntegerField()
+    cost_price_snapshot = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        default=Decimal("0.00"),
+    )
     unit_price = models.DecimalField(max_digits=12, decimal_places=2)
     gst_rate = models.DecimalField(max_digits=5, decimal_places=2)
     tax_amount = models.DecimalField(max_digits=12, decimal_places=2)

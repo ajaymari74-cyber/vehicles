@@ -7,7 +7,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.core.permissions import IsShopkeeper, IsShopkeeperOrStaff
+from apps.core.permissions import IsCustomerOnly, IsShopkeeper, IsShopkeeperOrStaff
 from apps.orders.models import CartItem, GarageVehicle, Order, OrderStatus, WishlistItem
 from apps.orders.serializers import (
     CartAddSerializer,
@@ -68,7 +68,11 @@ class WishlistViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         return WishlistItem.objects.select_related("part", "part__category").prefetch_related(
-            "part__images"
+            "part__images",
+            "part__variants",
+            "part__upcoming_stocks",
+            "part__compatible_models__brand",
+            "part__compatible_variants__model__brand",
         ).filter(user=self.request.user)
 
     def perform_create(self, serializer) -> None:
@@ -78,7 +82,7 @@ class WishlistViewSet(viewsets.ModelViewSet):
 
 
 class CartView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsCustomerOnly]
 
     @extend_schema(responses={200: CartSerializer}, tags=["Cart"])
     def get(self, request) -> Response:
@@ -93,7 +97,7 @@ class CartView(APIView):
 
 
 class CartItemsView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsCustomerOnly]
 
     @extend_schema(request=CartAddSerializer, responses={200: CartSerializer}, tags=["Cart"])
     def post(self, request) -> Response:
@@ -108,7 +112,7 @@ class CartItemsView(APIView):
 
 
 class CartItemDetailView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsCustomerOnly]
 
     def patch(self, request, pk: int) -> Response:
         cart = get_or_create_cart(request.user)
@@ -129,7 +133,7 @@ class CartItemDetailView(APIView):
 
 
 class CouponValidateView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsCustomerOnly]
 
     @extend_schema(request=CouponValidateSerializer, tags=["Cart"])
     def post(self, request) -> Response:
@@ -157,7 +161,7 @@ class CouponValidateView(APIView):
 
 
 class CheckoutView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsCustomerOnly]
 
     @extend_schema(request=CheckoutSerializer, responses={201: OrderSerializer}, tags=["Orders"])
     def post(self, request) -> Response:
@@ -172,7 +176,10 @@ class CheckoutView(APIView):
             whatsapp_number=serializer.validated_data.get("whatsapp_number", ""),
             notes=serializer.validated_data.get("notes", ""),
         )
-        return Response(OrderSerializer(order).data, status=status.HTTP_201_CREATED)
+        return Response(
+            OrderSerializer(order, context={"request": request}).data,
+            status=status.HTTP_201_CREATED,
+        )
 
 
 class POSBillView(APIView):
@@ -192,7 +199,10 @@ class POSBillView(APIView):
             idempotency_key=serializer.validated_data.get("idempotency_key", ""),
             notes=serializer.validated_data.get("notes", ""),
         )
-        return Response(OrderSerializer(order).data, status=status.HTTP_201_CREATED)
+        return Response(
+            OrderSerializer(order, context={"request": request}).data,
+            status=status.HTTP_201_CREATED,
+        )
 
 
 class OrderViewSet(viewsets.ReadOnlyModelViewSet):
@@ -223,7 +233,7 @@ class OrderViewSet(viewsets.ReadOnlyModelViewSet):
             new_status=serializer.validated_data["status"],
             actor=request.user,
         )
-        return Response(OrderSerializer(updated).data)
+        return Response(OrderSerializer(updated, context={"request": request}).data)
 
     @action(detail=True, methods=["post"], url_path="cancel")
     def cancel(self, request, pk=None) -> Response:
@@ -235,7 +245,7 @@ class OrderViewSet(viewsets.ReadOnlyModelViewSet):
             new_status=OrderStatus.CANCELLED,
             actor=request.user,
         )
-        return Response(OrderSerializer(updated).data)
+        return Response(OrderSerializer(updated, context={"request": request}).data)
 
     @action(
         detail=True,
@@ -250,7 +260,7 @@ class OrderViewSet(viewsets.ReadOnlyModelViewSet):
             new_status=OrderStatus.RETURNED,
             actor=request.user,
         )
-        return Response(OrderSerializer(updated).data)
+        return Response(OrderSerializer(updated, context={"request": request}).data)
 
     @action(detail=True, methods=["post"], url_path="reorder")
     def reorder(self, request, pk=None) -> Response:

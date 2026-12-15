@@ -8,6 +8,9 @@ from apps.accounts.models import Address, CustomerProfile, User, UserRole
 class UserSerializer(serializers.ModelSerializer):
     """Public/authenticated user representation."""
 
+    is_admin = serializers.BooleanField(read_only=True)
+    is_shop_staff = serializers.BooleanField(read_only=True)
+
     class Meta:
         model = User
         fields = [
@@ -17,6 +20,8 @@ class UserSerializer(serializers.ModelSerializer):
             "email",
             "name",
             "role",
+            "is_admin",
+            "is_shop_staff",
             "is_active",
             "fcm_token",
             "created_at",
@@ -27,6 +32,7 @@ class UserSerializer(serializers.ModelSerializer):
 class RegisterSerializer(serializers.Serializer):
     phone = serializers.CharField(max_length=20)
     whatsapp_number = serializers.CharField(max_length=20, required=False, allow_blank=True)
+    whatsapp_same_as_phone = serializers.BooleanField(required=False, default=True)
     email = serializers.EmailField(required=False, allow_blank=True, allow_null=True)
     name = serializers.CharField(max_length=120)
     password = serializers.CharField(write_only=True, min_length=6, required=False, allow_blank=True)
@@ -48,10 +54,25 @@ class VerifyOTPSerializer(serializers.Serializer):
 
 
 class LoginSerializer(serializers.Serializer):
+    """Unified login serializer accepting phone/email + password OR phone + otp."""
+
     identifier = serializers.CharField(
+        required=False,
+        allow_blank=True,
         help_text="Phone number or email address.",
     )
-    password = serializers.CharField(write_only=True)
+    phone = serializers.CharField(required=False, allow_blank=True)
+    password = serializers.CharField(write_only=True, required=False, allow_blank=True)
+    otp = serializers.CharField(write_only=True, required=False, allow_blank=True)
+
+    def validate(self, attrs: dict) -> dict:
+        identifier = (attrs.get("identifier") or attrs.get("phone") or "").strip()
+        if not identifier:
+            raise serializers.ValidationError({"identifier": "Phone number or email is required."})
+        if not attrs.get("password") and not attrs.get("otp"):
+            raise serializers.ValidationError({"password": "Provide password or OTP."})
+        attrs["identifier"] = identifier
+        return attrs
 
 
 class LogoutSerializer(serializers.Serializer):
@@ -116,8 +137,8 @@ class StaffManageSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "created_at"]
 
     def validate_role(self, value: str) -> str:
-        if value not in (UserRole.STAFF, UserRole.SHOPKEEPER):
-            raise serializers.ValidationError("Role must be 'staff' or 'shopkeeper'.")
+        if value not in (UserRole.STAFF, UserRole.SHOPKEEPER, UserRole.ADMIN):
+            raise serializers.ValidationError("Role must be 'staff', 'admin', or 'shopkeeper'.")
         return value
 
     def create(self, validated_data: dict) -> User:

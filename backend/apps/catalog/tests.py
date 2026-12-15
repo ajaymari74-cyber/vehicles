@@ -201,3 +201,237 @@ def test_phase5_admin_crud_bulk_import_upcoming_receive_and_settings() -> None:
         format="json",
     )
     assert coup.status_code == status.HTTP_201_CREATED
+
+
+@pytest.mark.django_db
+def test_v2_catalog_seed_rbac_search_shop_location() -> None:
+    from apps.catalog.models import AuditLog, Brand, LocationHistory, PartCategory, VehicleModel
+
+    call_command("seed_catalog")
+    assert Brand.objects.count() >= 41
+    assert VehicleModel.objects.count() >= 355
+    assert PartCategory.objects.filter(parent__isnull=True).count() == 10
+    assert PartCategory.objects.filter(parent__isnull=False).count() == 142
+    assert Part.objects.count() >= 300
+
+    customer = User.objects.filter(role=UserRole.CUSTOMER).first()
+    staff = User.objects.filter(role=UserRole.STAFF).first()
+    admin_user = User.objects.filter(role=UserRole.SHOPKEEPER).first()
+
+    sample = Part.objects.filter(stock__gt=0).exclude(shelf_no="").first()
+    assert sample is not None
+
+    # Customer / Anonymous NEVER sees shelf/rack, cost_price, or exact stock count
+    cust = APIClient()
+    cust.force_authenticate(user=customer)
+    c_detail = cust.get(f"/api/v1/parts/{sample.id}/")
+    assert c_detail.status_code == status.HTTP_200_OK
+    for forbidden_key in ("shelf_no", "rack_no", "bin_no", "cost_price", "purchase_price", "stock"):
+        assert forbidden_key not in c_detail.data
+    assert "stock_label" in c_detail.data
+
+    # Staff sees shelf/rack & exact stock, but NEVER cost_price
+    stf = APIClient()
+    stf.force_authenticate(user=staff)
+    s_detail = stf.get(f"/api/v1/shop/products/{sample.id}/")
+    assert s_detail.status_code == status.HTTP_200_OK
+    assert s_detail.data["shelf_no"] == sample.shelf_no
+    assert s_detail.data["stock"] == sample.stock
+    assert "cost_price" not in s_detail.data
+
+    # Staff cannot access Admin-only seed or audit endpoints
+    assert stf.get("/api/v1/admin/audit-log/").status_code == status.HTTP_403_FORBIDDEN
+
+    # Admin sees business economics (cost_price, margin_percent, stock_value) + shelf/stock
+    adm = APIClient()
+    adm.force_authenticate(user=admin_user)
+    a_detail = adm.get(f"/api/v1/shop/products/{sample.id}/")
+    assert a_detail.status_code == status.HTTP_200_OK
+    assert "cost_price" in a_detail.data
+    assert "margin_percent" in a_detail.data
+    assert "stock_value" in a_detail.data
+    assert "discount_percent" in a_detail.data
+    assert "savings_amount" in a_detail.data
+
+    # Unified /api/v1/auth/login supports Admin email/password + Staff + OTP
+    anon = APIClient()
+    admin_login = anon.post(
+        "/api/v1/auth/login/",
+        {"identifier": "admin@gmail.com", "password": "admin123"},
+        format="json",
+    )
+    assert admin_login.status_code == status.HTTP_200_OK
+    assert admin_login.data["user"]["is_admin"] is True
+    assert admin_login.data["user"]["email"] == "admin@gmail.com"
+    pwd_login = anon.post(
+        "/api/v1/auth/login/",
+        {"identifier": "+919999999992", "password": "Staff@2026"},
+        format="json",
+    )
+    assert pwd_login.status_code == status.HTTP_200_OK
+    assert pwd_login.data["user"]["role"] == UserRole.STAFF
+
+    gmail_staff_login = anon.post(
+        "/api/v1/auth/login/",
+        {"identifier": "staff@gmail.com", "password": "staff123"},
+        format="json",
+    )
+    assert gmail_staff_login.status_code == status.HTTP_200_OK
+    assert gmail_staff_login.data["user"]["role"] == UserRole.STAFF
+    assert gmail_staff_login.data["user"]["email"] == "staff@gmail.com"
+
+    otp_req = anon.post("/api/v1/auth/send-otp/", {"phone": "+919999999993"}, format="json")
+    assert otp_req.status_code == status.HTTP_200_OK
+    otp_login = anon.post(
+        "/api/v1/auth/login/",
+        {"phone": "+919999999993", "otp": "123456"},
+        format="json",
+    )
+    assert otp_login.status_code == status.HTTP_200_OK
+    assert otp_login.data["user"]["role"] == UserRole.CUSTOMER
+
+    # Typo search + location lookup + move location audit trail
+    typo = anon.get("/api/v1/search/?q=spendor")
+    assert typo.status_code == status.HTTP_200_OK
+    assert len(typo.data["models"]) >= 1
+
+    rack_search = stf.get("/api/v1/shop/search/?q=rack 1")
+    assert rack_search.status_code == status.HTTP_200_OK
+    assert len(rack_search.data["locations"]) >= 1
+
+    move = stf.patch(
+        f"/api/v1/shop/products/{sample.id}/location/",
+        {"shelf_no": "Z-09", "rack_no": "R-19", "bin_no": "03", "note": "Rebinned"},
+        format="json",
+    )
+    assert move.status_code == status.HTTP_200_OK
+    assert LocationHistory.objects.filter(part=sample, new_shelf="Z-09").exists()
+    assert AuditLog.objects.filter(action="part.move_location", entity_id=str(sample.id)).exists()
+
+    # No-result demand request
+    req = stf.post(
+        "/api/v1/shop/part-request/",
+        {"query_text": "Karizma XMR Clutch Lever", "note": "Walk-in demand"},
+        format="json",
+    )
+    assert req.status_code == status.HTTP_201_CREATED
+
+
+@pytest.mark.django_db
+def test_seed_catalog_is_idempotent_and_dedupe_merges_aliases() -> None:
+    from apps.catalog.models import Brand, PartCategory, VehicleModel, VehicleType
+    from apps.catalog.services.catalog_dedupe import (
+        audit_catalog_duplicates,
+        dedupe_catalog,
+    )
+    from apps.orders.models import GarageVehicle
+
+    # Running seed_catalog twice must produce zero duplicates
+    call_command("seed_catalog")
+    first_counts = (
+        Brand.objects.count(),
+        VehicleModel.objects.count(),
+        PartCategory.objects.count(),
+    )
+    call_command("seed_catalog")
+    second_counts = (
+        Brand.objects.count(),
+        VehicleModel.objects.count(),
+        PartCategory.objects.count(),
+    )
+    assert first_counts == second_counts
+    audit = audit_catalog_duplicates()
+    assert audit["duplicate_brands"] == []
+    assert audit["duplicate_models"] == []
+    assert audit["duplicate_categories"] == []
+    assert audit["duplicate_subcategories"] == []
+
+    # Simulate legacy alias brands (Hero / Hero Motors / Hero MotoCorp) & verify merge
+    vt_2w = VehicleType.objects.filter(slug="2w").first() or VehicleType.objects.first()
+    hero_canon = Brand.objects.filter(name="Hero MotoCorp").first()
+    assert hero_canon is not None
+    alias_brand = Brand.objects.bulk_create(
+        [
+            Brand(
+                vehicle_type=vt_2w,
+                name="Hero Motors",
+                slug="hero-motors-legacy",
+                sort_order=99,
+            )
+        ]
+    )[0]
+    alias_model = VehicleModel.objects.bulk_create(
+        [
+            VehicleModel(
+                brand=alias_brand,
+                name="Splendor Alias Test",
+                slug="splendor-alias-test",
+                segment="Commuter",
+            )
+        ]
+    )[0]
+    alias_variant = VehicleVariant.objects.create(
+        model=alias_model,
+        name="Standard",
+        year_from=2020,
+        year_to=2026,
+    )
+    customer = User.objects.filter(role=UserRole.CUSTOMER).first()
+    if customer is None:
+        customer = User.objects.create_user(
+            phone="+919999999988", name="Test Buyer", role=UserRole.CUSTOMER
+        )
+    garage = GarageVehicle.objects.create(
+        user=customer,
+        variant=alias_variant,
+        nickname="Daily Commuter",
+    )
+
+    dry_summary = dedupe_catalog(dry_run=True)
+    assert dry_summary["brands_merged"] >= 1
+    assert Brand.objects.filter(id=alias_brand.id).exists()
+
+    live_summary = dedupe_catalog(dry_run=False)
+    assert live_summary["brands_merged"] >= 1
+    assert not Brand.objects.filter(id=alias_brand.id).exists()
+    alias_model.refresh_from_db()
+    garage.refresh_from_db()
+    assert alias_model.brand_id == hero_canon.id
+    assert garage.variant.model.brand_id == hero_canon.id
+    assert audit_catalog_duplicates()["duplicate_brands"] == []
+
+
+@pytest.mark.django_db
+def test_customer_and_staff_never_see_cost_price_or_margin() -> None:
+    call_command("seed_demo_data")
+    customer = User.objects.filter(role=UserRole.CUSTOMER).first()
+    staff = User.objects.filter(role=UserRole.STAFF).first()
+    sample = Part.objects.filter(stock__gt=0).first()
+    assert sample is not None
+    forbidden = {"cost_price", "margin_percent", "stock_value", "sold_30d", "is_dead_stock"}
+
+    for role_user in (None, customer, staff):
+        c = APIClient()
+        if role_user is not None:
+            c.force_authenticate(user=role_user)
+        for url in (
+            "/api/v1/parts/",
+            f"/api/v1/parts/{sample.id}/",
+            "/api/v1/home/",
+            f"/api/v1/search/?q={sample.sku}",
+        ):
+            r = c.get(url)
+            assert r.status_code == status.HTTP_200_OK
+            payload_str = str(r.data)
+            for key in forbidden:
+                assert f"'{key}'" not in payload_str
+
+    # Staff internal endpoint also hides cost_price/margin_percent
+    stf = APIClient()
+    stf.force_authenticate(user=staff)
+    for url in ("/api/v1/staff/parts/", f"/api/v1/shop/products/{sample.id}/"):
+        r = stf.get(url)
+        assert r.status_code == status.HTTP_200_OK
+        payload_str = str(r.data)
+        for key in forbidden:
+            assert f"'{key}'" not in payload_str

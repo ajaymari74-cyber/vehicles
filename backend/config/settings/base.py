@@ -179,6 +179,15 @@ CHANNEL_LAYERS = {
     }
 }
 
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "arul-jothi-catalog-cache",
+        "TIMEOUT": 60,
+        "OPTIONS": {"MAX_ENTRIES": 500},
+    }
+}
+
 SERVE_MEDIA = config("SERVE_MEDIA", default=True, cast=bool)
 USE_X_FORWARDED_HOST = config("USE_X_FORWARDED_HOST", default=True, cast=bool)
 if config("USE_PROXY_SSL_HEADER", default=True, cast=bool):

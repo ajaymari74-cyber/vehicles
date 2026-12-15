@@ -81,6 +81,7 @@ class RegisterView(APIView):
         user, tokens = register_user(
             phone=serializer.validated_data["phone"],
             whatsapp_number=serializer.validated_data.get("whatsapp_number") or None,
+            whatsapp_same_as_phone=serializer.validated_data.get("whatsapp_same_as_phone", True),
             email=serializer.validated_data.get("email") or None,
             name=serializer.validated_data["name"],
             password=serializer.validated_data.get("password") or None,
@@ -96,6 +97,8 @@ class RegisterView(APIView):
 
 
 class LoginView(APIView):
+    """Unified login supporting Password (Staff/Admin/Customer) and Phone OTP."""
+
     permission_classes = [AllowAny]
     throttle_classes = [AuthRateThrottle]
 
@@ -103,12 +106,27 @@ class LoginView(APIView):
     def post(self, request) -> Response:
         serializer = LoginSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        otp = (serializer.validated_data.get("otp") or "").strip()
+        identifier = serializer.validated_data["identifier"]
+        if otp:
+            res = verify_phone_otp(phone=identifier, otp=otp)
+            return Response(
+                {
+                    "is_new_user": res["is_new_user"],
+                    "phone": res["phone"],
+                    "user": UserSerializer(res["user"]).data if res["user"] else None,
+                    "tokens": res["tokens"],
+                },
+                status=status.HTTP_200_OK,
+            )
+
         user, tokens = authenticate_user(
-            identifier=serializer.validated_data["identifier"],
+            identifier=identifier,
             password=serializer.validated_data["password"],
         )
         return Response(
             {
+                "is_new_user": False,
                 "user": UserSerializer(user).data,
                 "tokens": tokens,
             },

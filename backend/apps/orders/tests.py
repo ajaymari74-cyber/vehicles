@@ -192,3 +192,112 @@ def test_phase3_coupon_razorpay_whatsapp_resend_and_reorder() -> None:
     reorder = client.post(f"/api/orders/{order_id}/reorder/")
     assert reorder.status_code == status.HTTP_200_OK
     assert reorder.data["item_count"] >= 1
+
+
+@pytest.mark.django_db
+def test_cart_and_checkout_rejected_for_admin_and_staff() -> None:
+    call_command("seed_demo_data")
+    shopkeeper = User.objects.filter(role=UserRole.SHOPKEEPER).first()
+    staff = User.objects.filter(role=UserRole.STAFF).first()
+    part = Part.objects.filter(stock__gte=5).first()
+
+    for internal_user in (shopkeeper, staff):
+        client = APIClient()
+        client.force_authenticate(user=internal_user)
+        assert client.get("/api/v1/cart/").status_code == status.HTTP_403_FORBIDDEN
+        add_resp = client.post(
+            "/api/v1/cart/items/",
+            {"part_id": part.id, "quantity": 1},
+            format="json",
+        )
+        assert add_resp.status_code == status.HTTP_403_FORBIDDEN
+        assert "Counter Billing" in str(add_resp.data)
+        assert (
+            client.post(
+                "/api/v1/checkout/",
+                {"fulfillment_type": "pickup", "payment_method": "cod"},
+                format="json",
+            ).status_code
+            == status.HTTP_403_FORBIDDEN
+        )
+        assert (
+            client.post(
+                "/api/v1/coupons/validate/",
+                {"code": "RIDE10", "amount": "500.00"},
+                format="json",
+            ).status_code
+            == status.HTTP_403_FORBIDDEN
+        )
+        # Counter billing (POS) must remain allowed
+        pos_resp = client.post(
+            "/api/v1/pos/bills/",
+            {"items": [{"part_id": part.id, "quantity": 1}], "payment_method": "cash"},
+            format="json",
+        )
+        assert pos_resp.status_code == status.HTTP_201_CREATED
+
+
+@pytest.mark.django_db
+def test_order_cost_snapshot_profit_and_admin_dashboard_aggregation() -> None:
+    from decimal import Decimal
+    from django.core.cache import cache
+
+    call_command("seed_demo_data")
+    cache.clear()
+    shopkeeper = User.objects.filter(role=UserRole.SHOPKEEPER).first()
+    staff = User.objects.filter(role=UserRole.STAFF).first()
+    customer = User.objects.filter(role=UserRole.CUSTOMER).first()
+
+    part = Part.objects.filter(stock__gte=5).first()
+    part.cost_price = Decimal("600.00")
+    part.price = Decimal("1000.00")
+    part.mrp = Decimal("1200.00")
+    part.save(update_fields=["cost_price", "price", "mrp"])
+
+    # Staff creates walk-in counter sale of 2 units (cost snapshot = 600, sell = 1000)
+    pos_client = APIClient()
+    pos_client.force_authenticate(user=staff)
+    bill = pos_client.post(
+        "/api/v1/pos/bills/",
+        {"items": [{"part_id": part.id, "quantity": 2}], "payment_method": "cash"},
+        format="json",
+    )
+    assert bill.status_code == status.HTTP_201_CREATED
+    order_id = bill.data["id"]
+    # Staff NEVER sees cost_price_snapshot or profit in order payload
+    assert "order_total_profit" not in bill.data
+    assert "cost_price_snapshot" not in bill.data["items"][0]
+
+    # Edit part cost_price AFTER sale -> order's historical cost snapshot stays 600.00
+    part.cost_price = Decimal("950.00")
+    part.save(update_fields=["cost_price"])
+
+    adm_client = APIClient()
+    adm_client.force_authenticate(user=shopkeeper)
+    adm_order = adm_client.get(f"/api/v1/orders/{order_id}/")
+    assert adm_order.status_code == status.HTTP_200_OK
+    assert Decimal(adm_order.data["order_total_cost"]) == Decimal("1200.00")
+    assert Decimal(adm_order.data["order_total_profit"]) == Decimal("800.00")
+    assert Decimal(adm_order.data["items"][0]["cost_price_snapshot"]) == Decimal("600.00")
+    assert Decimal(adm_order.data["items"][0]["item_profit"]) == Decimal("800.00")
+
+    # Customer also never sees profit or cost_price_snapshot
+    cust_client = APIClient()
+    cust_client.force_authenticate(user=customer)
+    assert cust_client.get("/api/v1/reports/dashboard/").status_code == status.HTTP_403_FORBIDDEN
+    assert pos_client.get("/api/v1/reports/dashboard/").status_code == status.HTTP_403_FORBIDDEN
+
+    dash = adm_client.get("/api/v1/reports/dashboard/?range=today&fresh=1")
+    assert dash.status_code == status.HTTP_200_OK
+    kpis = dash.data["kpis"]
+    expected_sales = Decimal(kpis["total_sales"])
+    expected_cost = Decimal(kpis["total_purchase_cost"])
+    expected_profit = Decimal(kpis["gross_profit"])
+    assert expected_cost == Decimal("1200.00")
+    assert expected_profit == expected_sales - expected_cost
+    assert kpis["walkin_orders"] == 1
+    assert Decimal(kpis["stock_value_buy"]) > 0
+    assert "top_profitable_parts" in dash.data["profit_insights"]
+    assert "active_coupons" in dash.data["offers_summary"]
+    assert "recent_orders" in dash.data["operations"]
+    assert "daily_series" in dash.data["charts"]

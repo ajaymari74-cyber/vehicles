@@ -1,10 +1,10 @@
-# Arul Jothi Build Progress
+# Arul Jothi v2 Build Progress
 
-- [x] Inspected Kalyani Motors reference screenshots (`ui images/`), existing Django 5 backend (`backend/`), and Flutter app (`mobile/`)
-- [x] Created `DECISIONS.md`
-- [x] **Phase 1 – Foundation:** Django schema updates (OTP, shelf/rack/bin, variants, upcoming stock, coupons, banners, reviews, CMS, shop settings, WhatsApp invoice fields), `seed_demo` with Indian 2-wheeler brands, 143 models, 59 categories/subcategories, 65 parts, studio media assets, Flutter dark-first `#0A0F1C` / `#5B5FEF` Rubik theme & reusable widgets
-- [x] **Phase 2 – Customer Browse Flow:** Splash, Onboarding (2 slides), OTP Login/Register sheet, Location sheet, Home, Global Search, Select Brand -> Select Model (My Bike) -> Select Category -> Product List -> Product Detail
-- [x] **Phase 3 – Commerce:** Wishlist, Cart, Coupons, Checkout (Delivery / Pickup + WhatsApp no.), Razorpay/Dummy Payment verification, Animated Success/Failure, Orders, GST PDF Invoice + WhatsApp Cloud API delivery & retry
-- [x] **Phase 4 – Staff App:** Staff Home & Part Finder with Shelf/Rack/Bin location badge, barcode/QR scanner, stock adjustment, walk-in counter billing
-- [x] **Phase 5 – Admin App:** Dashboard (7-day chart + KPIs), Brands, Models, Categories, Parts (with fitment + Shelf/Rack + CSV bulk import), Availability toggles, Upcoming Stock + Notify Me triggers, Orders, Customers, Staff, Banners & Coupons, Reports, CMS & Shop Settings, One-Click Image Sync
-- [x] **Phase 6 – Polish:** Profile, Legal/Contact/About pages, Push notifications (FCM), English + Tamil localization, animations, full test suite, `DEPLOY.md`, Release APK
+- [x] **Phase 1 – Data & Auth:** Schema migrations (`segment`, `LocationHistory`, `PartRequest`, `AuditLog`, multi-size `PartImage`), `catalog_seed.json` importer (23 brands, 223 models, 10 categories, 142 sub-categories), starter product generator, Wikimedia/Pexels/Unsplash WebP image fetcher, unified OTP + password login API, strict RBAC serializers (`14 passed`, `ruff` clean).
+- [x] **Phase 2 – App Shell:** Theme, role-guarded router, `LottieAssets` + `LottieState` + 27 bundled `assets/lottie/*.json` animations, `connectivity_plus` live banner & `"Back online"` toast, splash, 3-slide Lottie onboarding, unified OTP + Shop Password login screen.
+- [x] **Phase 3 – Core Flow:** Tappable `BreadcrumbBar` + Skip options, Brand grid -> Model (segment chips) -> Category/Sub-category -> Product List -> Role-aware Product Detail (`SHELF/RACK/BIN`, QR label print, quick adjust/move, Admin economics & margin).
+- [x] **Phase 4 – Search & Help:** 300ms debounced global search (typo-tolerant, multi-token intent, shop locations), voice prompt, barcode scan, *"Request this part"*, Shelf/Rack Location Lookup + Mark Counted stocktake, Search help sheet.
+- [x] **Phase 5 – Shop Tools:** Unified Shop & Admin shell (`Find · Browse · Billing · Alerts · Manage/More`), tablet split-view Part Finder, stock `+/-`/set & move location, Shop Alerts (`Low/Out/Upcoming/Requests`).
+- [x] **Phase 6 – Customer Commerce:** Wishlist, Cart, Checkout, Razorpay verify, Animated Payment Success/Failed Lottie, Orders, GST PDF Invoice + WhatsApp Cloud API delivery & resend.
+- [x] **Phase 7 – Admin Tools:** Dashboard (`fl_chart`), Catalog manager, Purchases & Suppliers, Upcoming stock + Notify Me, Reports & CSV export, Image Issues & Retry, Audit Log, *"Load Indian Bike Catalog"* one-click setup.
+- [x] **Phase 8 – Polish & Release:** All 27 Lottie states, Tamil localization, full test suite (`flutter analyze` + `flutter test` + `pytest` + `ruff`), `DEPLOY.md`, release APK & Web bundles.

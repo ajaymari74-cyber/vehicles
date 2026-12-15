@@ -5,6 +5,13 @@ from django.conf import settings
 from django.db import models
 from django.utils.text import slugify
 
+from apps.catalog.normalization import (
+    clean_display_name,
+    normalize_brand_key,
+    normalize_category_key,
+    normalize_model_key,
+)
+
 
 class FuelType(models.TextChoices):
     PETROL = "petrol", "Petrol"
@@ -38,20 +45,27 @@ class Brand(models.Model):
         on_delete=models.CASCADE,
         related_name="brands",
     )
-    name = models.CharField(max_length=80)
-    slug = models.SlugField(max_length=100, unique=True, blank=True)
+    name = models.CharField(max_length=80, unique=True)
+    slug = models.SlugField(max_length=100, unique=True, db_index=True, blank=True)
     logo = models.ImageField(upload_to="brands/", null=True, blank=True)
-    logo_url = models.CharField(max_length=300, blank=True, default="")
+    logo_url = models.CharField(max_length=400, blank=True, default="")
+    image_credit = models.CharField(max_length=240, blank=True, default="")
+    image_status = models.CharField(max_length=20, default="ok")
     sort_order = models.PositiveIntegerField(default=0)
     is_active = models.BooleanField(default=True)
 
     class Meta:
         ordering = ["sort_order", "name"]
-        unique_together = [("vehicle_type", "name")]
+        indexes = [
+            models.Index(fields=["slug"], name="cat_brand_slug_idx"),
+            models.Index(fields=["is_active", "sort_order"], name="cat_brand_active_idx"),
+        ]
 
     def save(self, *args, **kwargs) -> None:
-        if not self.slug:
-            self.slug = slugify(f"{self.vehicle_type.slug}-{self.name}")
+        norm_slug, canonical_name = normalize_brand_key(self.name)
+        self.name = canonical_name
+        if not self.slug or self.slug != norm_slug:
+            self.slug = norm_slug
         super().save(*args, **kwargs)
 
     @property
@@ -73,20 +87,28 @@ class VehicleModel(models.Model):
     brand = models.ForeignKey(Brand, on_delete=models.CASCADE, related_name="models")
     name = models.CharField(max_length=100)
     slug = models.SlugField(max_length=120, blank=True)
+    segment = models.CharField(max_length=80, blank=True, default="Commuter", db_index=True)
     engine_cc = models.CharField(max_length=40, blank=True, default="")
     year_from = models.PositiveIntegerField(default=2015)
     year_to = models.PositiveIntegerField(default=2026)
     image = models.ImageField(upload_to="vehicles/", null=True, blank=True)
-    image_url = models.CharField(max_length=300, blank=True, default="")
+    image_url = models.CharField(max_length=400, blank=True, default="")
+    image_credit = models.CharField(max_length=240, blank=True, default="")
+    image_status = models.CharField(max_length=20, default="ok")
     is_active = models.BooleanField(default=True)
 
     class Meta:
         ordering = ["name"]
-        unique_together = [("brand", "slug")]
+        unique_together = [("brand", "slug"), ("brand", "name")]
+        indexes = [
+            models.Index(fields=["brand", "slug"], name="cat_vmodel_bslug_idx"),
+            models.Index(fields=["name"], name="cat_vmodel_name_idx"),
+        ]
 
     def save(self, *args, **kwargs) -> None:
+        self.name = clean_display_name(self.name)
         if not self.slug:
-            self.slug = slugify(self.name)
+            self.slug = normalize_model_key(self.name)
         super().save(*args, **kwargs)
 
     @property
@@ -138,17 +160,35 @@ class PartCategory(models.Model):
     name = models.CharField(max_length=80)
     slug = models.SlugField(max_length=100, unique=True, blank=True)
     icon = models.CharField(max_length=60, default="build")
-    image_url = models.CharField(max_length=300, blank=True, default="")
+    image_url = models.CharField(max_length=400, blank=True, default="")
+    image_credit = models.CharField(max_length=240, blank=True, default="")
+    image_status = models.CharField(max_length=20, default="ok")
     sort_order = models.PositiveIntegerField(default=0)
     is_active = models.BooleanField(default=True)
 
     class Meta:
         ordering = ["sort_order", "name"]
         verbose_name_plural = "Part categories"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["parent", "name"],
+                name="uniq_category_parent_name",
+            )
+        ]
+        indexes = [
+            models.Index(fields=["slug"], name="cat_partcat_slug_idx"),
+            models.Index(fields=["parent", "sort_order"], name="cat_partcat_parent_idx"),
+        ]
 
     def save(self, *args, **kwargs) -> None:
+        self.name = clean_display_name(self.name)
         if not self.slug:
-            self.slug = slugify(self.name)
+            base = normalize_category_key(self.name)
+            self.slug = (
+                f"{self.parent.slug}-{base}"[:100]
+                if self.parent_id and self.parent
+                else base[:100]
+            )
         super().save(*args, **kwargs)
 
     def __str__(self) -> str:
@@ -190,6 +230,7 @@ class Part(models.Model):
     hsn_code = models.CharField(max_length=16, default="8714")
     stock = models.PositiveIntegerField(default=0)
     low_stock_threshold = models.PositiveIntegerField(default=5)
+    reorder_level = models.PositiveIntegerField(default=5)
     warranty_months = models.PositiveIntegerField(default=6)
     availability = models.CharField(
         max_length=20,
@@ -202,8 +243,25 @@ class Part(models.Model):
     rack_no = models.CharField(max_length=32, blank=True, default="", db_index=True)
     bin_no = models.CharField(max_length=32, blank=True, default="")
     warehouse_notes = models.CharField(max_length=180, blank=True, default="")
+    supplier = models.ForeignKey(
+        "inventory.Supplier",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="supplied_parts",
+    )
+    last_purchased_at = models.DateTimeField(null=True, blank=True)
+    last_sold_at = models.DateTimeField(null=True, blank=True)
+    image_credit = models.CharField(max_length=240, blank=True, default="")
+    image_status = models.CharField(max_length=20, default="ok")
+    is_demo = models.BooleanField(default=False, db_index=True)
     is_featured = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True, db_index=True)
+    compatible_models = models.ManyToManyField(
+        VehicleModel,
+        related_name="compatible_parts",
+        blank=True,
+    )
     compatible_variants = models.ManyToManyField(
         VehicleVariant,
         through="PartCompatibility",
@@ -215,6 +273,12 @@ class Part(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["category", "availability"], name="cat_part_cat_avail_idx"),
+            models.Index(fields=["brand_name"], name="cat_part_brand_idx"),
+            models.Index(fields=["is_active", "is_featured"], name="cat_part_feat_idx"),
+            models.Index(fields=["-created_at"], name="cat_part_created_idx"),
+        ]
 
     def save(self, *args, **kwargs) -> None:
         if not self.part_number:
@@ -238,7 +302,13 @@ class Part(models.Model):
 class PartImage(models.Model):
     part = models.ForeignKey(Part, on_delete=models.CASCADE, related_name="images")
     image = models.ImageField(upload_to="parts/", null=True, blank=True)
-    image_url = models.URLField(blank=True, default="")
+    image_url = models.CharField(max_length=500, blank=True, default="")
+    thumb_url = models.CharField(max_length=400, blank=True, default="")
+    card_url = models.CharField(max_length=400, blank=True, default="")
+    detail_url = models.CharField(max_length=400, blank=True, default="")
+    source_url = models.CharField(max_length=500, blank=True, default="")
+    image_credit = models.CharField(max_length=240, blank=True, default="")
+    image_status = models.CharField(max_length=20, default="ok")
     sort_order = models.PositiveIntegerField(default=0)
     is_primary = models.BooleanField(default=False)
 
@@ -413,3 +483,88 @@ class ShopSettings(models.Model):
     logo_url = models.CharField(max_length=300, blank=True, default="")
     social_links = models.JSONField(default=dict, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+
+class LocationHistory(models.Model):
+    """Audit trail whenever a spare part moves Shelf / Rack / Bin."""
+
+    part = models.ForeignKey(Part, on_delete=models.CASCADE, related_name="location_history")
+    old_shelf = models.CharField(max_length=32, blank=True, default="")
+    old_rack = models.CharField(max_length=32, blank=True, default="")
+    old_bin = models.CharField(max_length=32, blank=True, default="")
+    new_shelf = models.CharField(max_length=32, blank=True, default="")
+    new_rack = models.CharField(max_length=32, blank=True, default="")
+    new_bin = models.CharField(max_length=32, blank=True, default="")
+    changed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    note = models.CharField(max_length=180, blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
+class PartRequestStatus(models.TextChoices):
+    OPEN = "open", "Open"
+    ORDERED = "ordered", "Ordered"
+    FULFILLED = "fulfilled", "Fulfilled"
+    REJECTED = "rejected", "Rejected"
+
+
+class PartRequest(models.Model):
+    """Customer/staff part demand requests when search has no match or item is missing."""
+
+    query_text = models.CharField(max_length=200)
+    part = models.ForeignKey(
+        Part,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="demand_requests",
+    )
+    requested_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="part_requests",
+    )
+    customer_phone = models.CharField(max_length=20, blank=True, default="")
+    request_count = models.PositiveIntegerField(default=1)
+    note = models.CharField(max_length=240, blank=True, default="")
+    status = models.CharField(
+        max_length=20,
+        choices=PartRequestStatus.choices,
+        default=PartRequestStatus.OPEN,
+        db_index=True,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-request_count", "-updated_at"]
+
+
+class AuditLog(models.Model):
+    """Records admin/staff mutations to prices, stock, locations, and catalog."""
+
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="audit_logs",
+    )
+    action = models.CharField(max_length=80, db_index=True)
+    entity = models.CharField(max_length=60, db_index=True)
+    entity_id = models.CharField(max_length=64, blank=True, default="")
+    before = models.JSONField(default=dict, blank=True)
+    after = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at"]

@@ -1,0 +1,2148 @@
+{
+ "brands": [
+  {
+   "name": "Hero MotoCorp",
+   "models": [
+    {
+     "name": "Splendor Plus",
+     "segment": "Commuter",
+     "engine_cc": "97.2 cc"
+    },
+    {
+     "name": "Splendor Plus XTEC",
+     "segment": "Commuter"
+    },
+    {
+     "name": "HF Deluxe",
+     "segment": "Commuter"
+    },
+    {
+     "name": "HF 100",
+     "segment": "Commuter",
+     "engine_cc": "97.2 cc"
+    },
+    {
+     "name": "Passion Plus",
+     "segment": "Commuter",
+     "engine_cc": "97.2 cc"
+    },
+    {
+     "name": "Passion XTEC",
+     "segment": "Commuter"
+    },
+    {
+     "name": "Super Splendor",
+     "segment": "Commuter"
+    },
+    {
+     "name": "Super Splendor XTEC",
+     "segment": "Commuter",
+     "engine_cc": "124.7 cc"
+    },
+    {
+     "name": "Glamour",
+     "segment": "Commuter"
+    },
+    {
+     "name": "Glamour XTEC",
+     "segment": "Commuter"
+    },
+    {
+     "name": "Xtreme 125R",
+     "segment": "Sports / Street",
+     "engine_cc": "124.7 cc"
+    },
+    {
+     "name": "Xtreme 160R",
+     "segment": "Sports / Street"
+    },
+    {
+     "name": "Xtreme 160R 4V",
+     "segment": "Sports / Street",
+     "engine_cc": "163.2 cc"
+    },
+    {
+     "name": "Xtreme 200S 4V",
+     "segment": "Sports / Street"
+    },
+    {
+     "name": "Karizma XMR",
+     "segment": "Sports / Street",
+     "engine_cc": "210 cc"
+    },
+    {
+     "name": "XPulse 200 4V",
+     "segment": "Adventure",
+     "engine_cc": "199.6 cc"
+    },
+    {
+     "name": "XPulse 200T 4V",
+     "segment": "Adventure"
+    },
+    {
+     "name": "Mavrick 440",
+     "segment": "Cruiser / Roadster",
+     "engine_cc": "440 cc"
+    },
+    {
+     "name": "Pleasure+ XTEC",
+     "segment": "Scooters"
+    },
+    {
+     "name": "Destini 125 XTEC",
+     "segment": "Scooters"
+    },
+    {
+     "name": "Maestro Edge 110",
+     "segment": "Scooters"
+    },
+    {
+     "name": "Maestro Edge 125",
+     "segment": "Scooters"
+    },
+    {
+     "name": "Xoom 110",
+     "segment": "Scooters"
+    },
+    {
+     "name": "Vida V1 Plus",
+     "segment": "Electric (Vida)"
+    },
+    {
+     "name": "Vida V1 Pro",
+     "segment": "Electric (Vida)"
+    },
+    {
+     "name": "Destini 125",
+     "segment": "Scooters"
+    },
+    {
+     "name": "Splendor Plus XTEC 2.0",
+     "segment": "Commuter",
+     "engine_cc": "97.2 cc"
+    },
+    {
+     "name": "XPulse 421",
+     "segment": "Adventure"
+    },
+    {
+     "name": "Xpulse 210",
+     "segment": "Adventure",
+     "engine_cc": "210 cc"
+    },
+    {
+     "name": "Xtreme 250R",
+     "segment": "Sports / Street",
+     "engine_cc": "250 cc"
+    }
+   ]
+  },
+  {
+   "name": "Bajaj",
+   "models": [
+    {
+     "name": "Platina 100",
+     "segment": "Commuter",
+     "engine_cc": "102 cc"
+    },
+    {
+     "name": "Platina 110 ABS",
+     "segment": "Commuter"
+    },
+    {
+     "name": "CT 110X",
+     "segment": "Commuter",
+     "engine_cc": "115.45 cc"
+    },
+    {
+     "name": "CT 125X",
+     "segment": "Commuter"
+    },
+    {
+     "name": "Pulsar 125",
+     "segment": "Sports / Naked Street",
+     "engine_cc": "124.4 cc"
+    },
+    {
+     "name": "Pulsar NS125",
+     "segment": "Sports / Naked Street",
+     "engine_cc": "124.45 cc"
+    },
+    {
+     "name": "Pulsar 150",
+     "segment": "Sports / Naked Street",
+     "engine_cc": "149.5 cc"
+    },
+    {
+     "name": "Pulsar P150",
+     "segment": "Sports / Naked Street"
+    },
+    {
+     "name": "Pulsar N150",
+     "segment": "Sports / Naked Street",
+     "engine_cc": "149.68 cc"
+    },
+    {
+     "name": "Pulsar N160",
+     "segment": "Sports / Naked Street",
+     "engine_cc": "164.82 cc"
+    },
+    {
+     "name": "Pulsar NS160",
+     "segment": "Sports / Naked Street",
+     "engine_cc": "160.3 cc"
+    },
+    {
+     "name": "Pulsar NS200",
+     "segment": "Sports / Naked Street",
+     "engine_cc": "199.5 cc"
+    },
+    {
+     "name": "Pulsar RS200",
+     "segment": "Sports / Naked Street",
+     "engine_cc": "199.5 cc"
+    },
+    {
+     "name": "Pulsar F250",
+     "segment": "Sports / Naked Street"
+    },
+    {
+     "name": "Pulsar N250",
+     "segment": "Sports / Naked Street",
+     "engine_cc": "249.07 cc"
+    },
+    {
+     "name": "Pulsar NS400Z",
+     "segment": "Sports / Naked Street",
+     "engine_cc": "373.27 cc"
+    },
+    {
+     "name": "Avenger Street 160",
+     "segment": "Cruiser / Tourer",
+     "engine_cc": "160 cc"
+    },
+    {
+     "name": "Avenger Cruise 220",
+     "segment": "Cruiser / Tourer",
+     "engine_cc": "220 cc"
+    },
+    {
+     "name": "Dominar 250",
+     "segment": "Cruiser / Tourer"
+    },
+    {
+     "name": "Dominar 400",
+     "segment": "Cruiser / Tourer"
+    },
+    {
+     "name": "Chetak Urbane",
+     "segment": "Electric"
+    },
+    {
+     "name": "Chetak Premium",
+     "segment": "Electric"
+    },
+    {
+     "name": "Avenger 220 Street",
+     "segment": "Cruiser / Retro",
+     "engine_cc": "220 cc"
+    },
+    {
+     "name": "Freedom 125",
+     "segment": "Sports / Street",
+     "engine_cc": "124.58 cc"
+    },
+    {
+     "name": "Platina 110",
+     "segment": "Commuter",
+     "engine_cc": "115.45 cc"
+    },
+    {
+     "name": "Pulsar 220F",
+     "segment": "Sports / Street",
+     "engine_cc": "220 cc"
+    },
+    {
+     "name": "Pulsar N125",
+     "segment": "Sports / Street",
+     "engine_cc": "124.58 cc"
+    }
+   ]
+  },
+  {
+   "name": "TVS",
+   "models": [
+    {
+     "name": "XL100 Heavy Duty",
+     "segment": "Commuter / Moped"
+    },
+    {
+     "name": "Radeon",
+     "segment": "Commuter / Moped",
+     "engine_cc": "109.7 cc"
+    },
+    {
+     "name": "Sport",
+     "segment": "Commuter / Moped",
+     "engine_cc": "109.7 cc"
+    },
+    {
+     "name": "Star City Plus",
+     "segment": "Commuter / Moped",
+     "engine_cc": "109.7 cc"
+    },
+    {
+     "name": "Raider 125",
+     "segment": "Commuter / Moped"
+    },
+    {
+     "name": "Apache RTR 160",
+     "segment": "Sports / Naked Street",
+     "engine_cc": "159.7 cc"
+    },
+    {
+     "name": "Apache RTR 160 4V",
+     "segment": "Sports / Naked Street",
+     "engine_cc": "159.7 cc"
+    },
+    {
+     "name": "Apache RTR 180",
+     "segment": "Sports / Naked Street",
+     "engine_cc": "177.4 cc"
+    },
+    {
+     "name": "Apache RTR 200 4V",
+     "segment": "Sports / Naked Street",
+     "engine_cc": "197.75 cc"
+    },
+    {
+     "name": "Apache RTR 310",
+     "segment": "Sports / Naked Street"
+    },
+    {
+     "name": "Apache RR 310",
+     "segment": "Sports / Naked Street"
+    },
+    {
+     "name": "Ronin",
+     "segment": "Cruiser / Modern Classic"
+    },
+    {
+     "name": "Scooty Pep+",
+     "segment": "Scooters"
+    },
+    {
+     "name": "Scooty Zest 110",
+     "segment": "Scooters"
+    },
+    {
+     "name": "Jupiter 110",
+     "segment": "Scooters"
+    },
+    {
+     "name": "Jupiter 125",
+     "segment": "Scooters"
+    },
+    {
+     "name": "NTorq 125",
+     "segment": "Scooters"
+    },
+    {
+     "name": "iQube",
+     "segment": "Electric"
+    },
+    {
+     "name": "iQube S",
+     "segment": "Electric"
+    },
+    {
+     "name": "iQube ST",
+     "segment": "Electric"
+    },
+    {
+     "name": "TVS X",
+     "segment": "Electric"
+    },
+    {
+     "name": "Jupiter Electric",
+     "segment": "Electric"
+    },
+    {
+     "name": "Radeon Black Edition Launched",
+     "segment": "Commuter"
+    },
+    {
+     "name": "Raider",
+     "segment": "Sports / Street",
+     "engine_cc": "124.8 cc"
+    },
+    {
+     "name": "XL100",
+     "segment": "Commuter",
+     "engine_cc": "99.7 cc"
+    }
+   ]
+  },
+  {
+   "name": "Royal Enfield",
+   "models": [
+    {
+     "name": "Bullet 350",
+     "segment": "Cruiser / Retro",
+     "engine_cc": "349 cc"
+    },
+    {
+     "name": "Classic 350",
+     "segment": "Cruiser / Retro",
+     "engine_cc": "349.34 cc"
+    },
+    {
+     "name": "Meteor 350",
+     "segment": "Cruiser / Retro",
+     "engine_cc": "349 cc"
+    },
+    {
+     "name": "Super Meteor 650",
+     "segment": "Cruiser / Retro",
+     "engine_cc": "648 cc"
+    },
+    {
+     "name": "Shotgun 650",
+     "segment": "Cruiser / Retro",
+     "engine_cc": "648 cc"
+    },
+    {
+     "name": "Hunter 350",
+     "segment": "Roadster / Scrambler",
+     "engine_cc": "349.34 cc"
+    },
+    {
+     "name": "Guerrilla 450",
+     "segment": "Roadster / Scrambler",
+     "engine_cc": "452 cc"
+    },
+    {
+     "name": "Scram 411",
+     "segment": "Roadster / Scrambler",
+     "engine_cc": "411 cc"
+    },
+    {
+     "name": "Interceptor 650",
+     "segment": "Roadster / Scrambler",
+     "engine_cc": "647.95 cc"
+    },
+    {
+     "name": "Continental GT 650",
+     "segment": "Cafe Racer",
+     "engine_cc": "647.95 cc"
+    },
+    {
+     "name": "Himalayan 411",
+     "segment": "Adventure"
+    },
+    {
+     "name": "Himalayan 450",
+     "segment": "Adventure",
+     "engine_cc": "452 cc"
+    },
+    {
+     "name": "Bear 650",
+     "segment": "Sports / Street",
+     "engine_cc": "648 cc"
+    },
+    {
+     "name": "Classic 650",
+     "segment": "Sports / Street",
+     "engine_cc": "647.95 cc"
+    },
+    {
+     "name": "Goan Classic 350",
+     "segment": "Cruiser / Retro"
+    },
+    {
+     "name": "Scram 440",
+     "segment": "Adventure",
+     "engine_cc": "443 cc"
+    }
+   ]
+  },
+  {
+   "name": "Honda",
+   "models": [
+    {
+     "name": "Shine 100",
+     "segment": "Commuter",
+     "engine_cc": "98.98 cc"
+    },
+    {
+     "name": "CD 110 Dream",
+     "segment": "Commuter",
+     "engine_cc": "109.51 cc"
+    },
+    {
+     "name": "Livo",
+     "segment": "Commuter",
+     "engine_cc": "109.51 cc"
+    },
+    {
+     "name": "Shine 125",
+     "segment": "Commuter"
+    },
+    {
+     "name": "SP 125",
+     "segment": "Commuter",
+     "engine_cc": "123.94 cc"
+    },
+    {
+     "name": "Unicorn",
+     "segment": "Commuter",
+     "engine_cc": "162.71 cc"
+    },
+    {
+     "name": "SP 160",
+     "segment": "Commuter",
+     "engine_cc": "162.71 cc"
+    },
+    {
+     "name": "Hornet 2.0",
+     "segment": "Sports / Street",
+     "engine_cc": "184.4 cc"
+    },
+    {
+     "name": "CB200X",
+     "segment": "Sports / Street",
+     "engine_cc": "184.4 cc"
+    },
+    {
+     "name": "CB300F",
+     "segment": "Sports / Street"
+    },
+    {
+     "name": "CB300R",
+     "segment": "Sports / Street",
+     "engine_cc": "286.01 cc"
+    },
+    {
+     "name": "CBR650R",
+     "segment": "Sports / Street",
+     "engine_cc": "649 cc"
+    },
+    {
+     "name": "CB650R",
+     "segment": "Sports / Street"
+    },
+    {
+     "name": "CBR1000RR-R Fireblade",
+     "segment": "Sports / Street"
+    },
+    {
+     "name": "H'ness CB350",
+     "segment": "Cruiser / Modern Classic"
+    },
+    {
+     "name": "CB350RS",
+     "segment": "Cruiser / Modern Classic"
+    },
+    {
+     "name": "CB350",
+     "segment": "Cruiser / Modern Classic"
+    },
+    {
+     "name": "NX500",
+     "segment": "Adventure"
+    },
+    {
+     "name": "XL750 Transalp",
+     "segment": "Adventure"
+    },
+    {
+     "name": "CRF1100L Africa Twin",
+     "segment": "Adventure",
+     "engine_cc": "1082.96 cc"
+    },
+    {
+     "name": "Activa 6G",
+     "segment": "Scooters"
+    },
+    {
+     "name": "Activa 125",
+     "segment": "Scooters"
+    },
+    {
+     "name": "Dio",
+     "segment": "Scooters"
+    },
+    {
+     "name": "Dio 125",
+     "segment": "Scooters"
+    },
+    {
+     "name": "CB300F Flex-Fuel",
+     "segment": "Sports / Street",
+     "engine_cc": "293.52 cc"
+    },
+    {
+     "name": "Hornet 1000 SP",
+     "segment": "Sports / Street",
+     "engine_cc": "1000 cc"
+    },
+    {
+     "name": "NX200",
+     "segment": "Sports / Street",
+     "engine_cc": "184.4 cc"
+    },
+    {
+     "name": "Rebel 500",
+     "segment": "Sports / Street",
+     "engine_cc": "471 cc"
+    },
+    {
+     "name": "Shine",
+     "segment": "Commuter",
+     "engine_cc": "123.94 cc"
+    },
+    {
+     "name": "XBlade",
+     "segment": "Sports / Street",
+     "engine_cc": "162.71 cc"
+    }
+   ]
+  },
+  {
+   "name": "Yamaha",
+   "models": [
+    {
+     "name": "Saluto RX",
+     "segment": "Commuter"
+    },
+    {
+     "name": "Saluto 125",
+     "segment": "Commuter"
+    },
+    {
+     "name": "FZ-FI",
+     "segment": "Sports / Street",
+     "engine_cc": "149 cc"
+    },
+    {
+     "name": "FZS-FI V3",
+     "segment": "Sports / Street"
+    },
+    {
+     "name": "FZS-FI V4",
+     "segment": "Sports / Street"
+    },
+    {
+     "name": "FZ-X",
+     "segment": "Sports / Street"
+    },
+    {
+     "name": "MT-15 V2",
+     "segment": "Sports / Street"
+    },
+    {
+     "name": "R15S",
+     "segment": "Sports / Street"
+    },
+    {
+     "name": "R15 V4",
+     "segment": "Sports / Street",
+     "engine_cc": "155 cc"
+    },
+    {
+     "name": "R15M",
+     "segment": "Sports / Street"
+    },
+    {
+     "name": "MT-03",
+     "segment": "Sports / Street"
+    },
+    {
+     "name": "R3",
+     "segment": "Sports / Street",
+     "engine_cc": "321 cc"
+    },
+    {
+     "name": "Fascino 125 Fi Hybrid",
+     "segment": "Scooters"
+    },
+    {
+     "name": "RayZR 125 Fi Hybrid",
+     "segment": "Scooters"
+    },
+    {
+     "name": "Aerox 155",
+     "segment": "Scooters"
+    },
+    {
+     "name": "FZ X",
+     "segment": "Sports / Street",
+     "engine_cc": "149 cc"
+    }
+   ]
+  },
+  {
+   "name": "Suzuki",
+   "models": [
+    {
+     "name": "Gixxer",
+     "segment": "Sports / Street",
+     "engine_cc": "155 cc"
+    },
+    {
+     "name": "Gixxer SF",
+     "segment": "Sports / Street",
+     "engine_cc": "155 cc"
+    },
+    {
+     "name": "Gixxer 250",
+     "segment": "Sports / Street"
+    },
+    {
+     "name": "Gixxer SF 250",
+     "segment": "Sports / Street",
+     "engine_cc": "249 cc"
+    },
+    {
+     "name": "Katana",
+     "segment": "Sports / Street",
+     "engine_cc": "999 cc"
+    },
+    {
+     "name": "Hayabusa",
+     "segment": "Sports / Street"
+    },
+    {
+     "name": "V-Strom SX 250",
+     "segment": "Adventure"
+    },
+    {
+     "name": "V-Strom 800DE",
+     "segment": "Adventure",
+     "engine_cc": "776 cc"
+    },
+    {
+     "name": "Access 125",
+     "segment": "Scooters"
+    },
+    {
+     "name": "Avenis 125",
+     "segment": "Scooters"
+    },
+    {
+     "name": "Burgman Street",
+     "segment": "Scooters"
+    },
+    {
+     "name": "Burgman Street EX",
+     "segment": "Scooters"
+    },
+    {
+     "name": "Gixxer SF 250 Flex Fuel",
+     "segment": "Sports / Street",
+     "engine_cc": "249 cc"
+    },
+    {
+     "name": "V-STROM SX",
+     "segment": "Adventure",
+     "engine_cc": "249 cc"
+    }
+   ]
+  },
+  {
+   "name": "KTM",
+   "models": [
+    {
+     "name": "125 Duke",
+     "segment": "Street",
+     "engine_cc": "124.7 cc"
+    },
+    {
+     "name": "200 Duke",
+     "segment": "Street"
+    },
+    {
+     "name": "250 Duke",
+     "segment": "Street"
+    },
+    {
+     "name": "390 Duke",
+     "segment": "Street"
+    },
+    {
+     "name": "RC 125",
+     "segment": "Supersport",
+     "engine_cc": "124.7 cc"
+    },
+    {
+     "name": "RC 200",
+     "segment": "Supersport",
+     "engine_cc": "199.5 cc"
+    },
+    {
+     "name": "RC 390",
+     "segment": "Supersport",
+     "engine_cc": "373 cc"
+    },
+    {
+     "name": "250 Adventure",
+     "segment": "Adventure",
+     "engine_cc": "248.76 cc"
+    },
+    {
+     "name": "390 Adventure",
+     "segment": "Adventure",
+     "engine_cc": "373 cc"
+    },
+    {
+     "name": "390 Adventure X",
+     "segment": "Adventure",
+     "engine_cc": "373 cc"
+    },
+    {
+     "name": "1290 Super Adventure S",
+     "segment": "Adventure",
+     "engine_cc": "1301 cc"
+    },
+    {
+     "name": "1390 Super Duke R",
+     "segment": "Sports / Street",
+     "engine_cc": "1350 cc"
+    },
+    {
+     "name": "160 Duke",
+     "segment": "Sports / Street",
+     "engine_cc": "164.2 cc"
+    },
+    {
+     "name": "250 SX-F",
+     "segment": "Sports / Street",
+     "engine_cc": "249.9 cc"
+    },
+    {
+     "name": "390 Adventure R",
+     "segment": "Adventure",
+     "engine_cc": "398.7 cc"
+    },
+    {
+     "name": "390 Adventure S",
+     "segment": "Adventure",
+     "engine_cc": "398.63 cc"
+    },
+    {
+     "name": "390 Enduro R",
+     "segment": "Sports / Street",
+     "engine_cc": "699 cc"
+    },
+    {
+     "name": "450 SX-F",
+     "segment": "Sports / Street",
+     "engine_cc": "449.9 cc"
+    },
+    {
+     "name": "50 SX",
+     "segment": "Sports / Street",
+     "engine_cc": "49.9 cc"
+    },
+    {
+     "name": "65 SX",
+     "segment": "Sports / Street",
+     "engine_cc": "64.9 cc"
+    },
+    {
+     "name": "85 SX",
+     "segment": "Sports / Street",
+     "engine_cc": "84.9 cc"
+    },
+    {
+     "name": "890 Adventure R",
+     "segment": "Adventure",
+     "engine_cc": "889 cc"
+    },
+    {
+     "name": "890 DUKE R",
+     "segment": "Sports / Street",
+     "engine_cc": "889 cc"
+    },
+    {
+     "name": "DUKE 390",
+     "segment": "Sports / Street",
+     "engine_cc": "398.63 cc"
+    },
+    {
+     "name": "Duke 200",
+     "segment": "Sports / Street",
+     "engine_cc": "200 cc"
+    },
+    {
+     "name": "RC 160",
+     "segment": "Sports / Street",
+     "engine_cc": "164.2 cc"
+    }
+   ]
+  },
+  {
+   "name": "Husqvarna",
+   "models": [
+    {
+     "name": "Vitpilen 250",
+     "segment": "Street"
+    },
+    {
+     "name": "Svartpilen 250",
+     "segment": "Street"
+    },
+    {
+     "name": "Svartpilen 401",
+     "segment": "Street"
+    }
+   ]
+  },
+  {
+   "name": "Jawa",
+   "models": [
+    {
+     "name": "Jawa 42",
+     "segment": "Classic / Bobber"
+    },
+    {
+     "name": "Jawa 350",
+     "segment": "Classic / Bobber"
+    },
+    {
+     "name": "Jawa 42 Bobber",
+     "segment": "Classic / Bobber"
+    },
+    {
+     "name": "Perak",
+     "segment": "Classic / Bobber"
+    },
+    {
+     "name": "350",
+     "segment": "Cruiser / Retro",
+     "engine_cc": "334 cc"
+    },
+    {
+     "name": "42",
+     "segment": "Cruiser / Retro",
+     "engine_cc": "294.72 cc"
+    },
+    {
+     "name": "42 Bobber",
+     "segment": "Cruiser / Retro",
+     "engine_cc": "334 cc"
+    },
+    {
+     "name": "42 FJ",
+     "segment": "Cruiser / Retro",
+     "engine_cc": "334 cc"
+    }
+   ]
+  },
+  {
+   "name": "Yezdi",
+   "models": [
+    {
+     "name": "Yezdi Roadster",
+     "segment": "Roadster / Scrambler / Adventure"
+    },
+    {
+     "name": "Yezdi Scrambler",
+     "segment": "Roadster / Scrambler / Adventure"
+    },
+    {
+     "name": "Yezdi Adventure",
+     "segment": "Roadster / Scrambler / Adventure"
+    },
+    {
+     "name": "Adventure",
+     "segment": "Adventure",
+     "engine_cc": "334 cc"
+    },
+    {
+     "name": "Roadster",
+     "segment": "Cruiser / Retro",
+     "engine_cc": "334 cc"
+    },
+    {
+     "name": "Scrambler",
+     "segment": "Adventure",
+     "engine_cc": "334 cc"
+    }
+   ]
+  },
+  {
+   "name": "Triumph",
+   "models": [
+    {
+     "name": "Speed 400",
+     "segment": "Modern Classics / Roadster",
+     "engine_cc": "398.15 cc"
+    },
+    {
+     "name": "Scrambler 400 X",
+     "segment": "Modern Classics / Roadster"
+    },
+    {
+     "name": "Speed Twin 900",
+     "segment": "Modern Classics / Roadster",
+     "engine_cc": "900 cc"
+    },
+    {
+     "name": "Speed Twin 1200",
+     "segment": "Modern Classics / Roadster",
+     "engine_cc": "1200 cc"
+    },
+    {
+     "name": "Bonneville T100",
+     "segment": "Modern Classics / Roadster",
+     "engine_cc": "900 cc"
+    },
+    {
+     "name": "Bonneville T120",
+     "segment": "Modern Classics / Roadster",
+     "engine_cc": "1200 cc"
+    },
+    {
+     "name": "Bonneville Bobber",
+     "segment": "Modern Classics / Roadster"
+    },
+    {
+     "name": "Trident 660",
+     "segment": "Street / Supersport"
+    },
+    {
+     "name": "Street Triple 765 R",
+     "segment": "Street / Supersport"
+    },
+    {
+     "name": "Street Triple 765 RS",
+     "segment": "Street / Supersport"
+    },
+    {
+     "name": "Daytona 660",
+     "segment": "Street / Supersport",
+     "engine_cc": "660 cc"
+    },
+    {
+     "name": "Tiger Sport 660",
+     "segment": "Adventure",
+     "engine_cc": "660 cc"
+    },
+    {
+     "name": "Tiger 900",
+     "segment": "Adventure"
+    },
+    {
+     "name": "Tiger 1200",
+     "segment": "Adventure",
+     "engine_cc": "1160 cc"
+    },
+    {
+     "name": "Rocket 3 R",
+     "segment": "Cruiser"
+    },
+    {
+     "name": "Rocket 3 GT",
+     "segment": "Cruiser"
+    },
+    {
+     "name": "Bonneville Speedmaster",
+     "segment": "Electric",
+     "engine_cc": "1200 cc"
+    },
+    {
+     "name": "Rocket 3",
+     "segment": "Cruiser / Retro",
+     "engine_cc": "2458 cc"
+    },
+    {
+     "name": "Scrambler 900",
+     "segment": "Adventure",
+     "engine_cc": "900 cc"
+    },
+    {
+     "name": "Speed T4",
+     "segment": "Sports / Street",
+     "engine_cc": "398.15 cc"
+    },
+    {
+     "name": "Street Triple 765",
+     "segment": "Sports / Street",
+     "engine_cc": "765 cc"
+    }
+   ]
+  },
+  {
+   "name": "Harley-Davidson",
+   "models": [
+    {
+     "name": "X440 (with Hero)",
+     "segment": "Roadster / Cruiser"
+    },
+    {
+     "name": "Nightster",
+     "segment": "Roadster / Cruiser"
+    },
+    {
+     "name": "Sportster S",
+     "segment": "Roadster / Cruiser"
+    },
+    {
+     "name": "Fat Bob 114",
+     "segment": "Roadster / Cruiser",
+     "engine_cc": "1868 cc"
+    },
+    {
+     "name": "Fat Boy 114",
+     "segment": "Roadster / Cruiser",
+     "engine_cc": "1868 cc"
+    },
+    {
+     "name": "Breakout 117",
+     "segment": "Roadster / Cruiser"
+    },
+    {
+     "name": "Heritage Classic",
+     "segment": "Roadster / Cruiser",
+     "engine_cc": "1868 cc"
+    },
+    {
+     "name": "Pan America 1250 Special",
+     "segment": "Touring / Adventure"
+    },
+    {
+     "name": "Street Glide",
+     "segment": "Touring / Adventure",
+     "engine_cc": "1868 cc"
+    },
+    {
+     "name": "Road Glide",
+     "segment": "Touring / Adventure"
+    },
+    {
+     "name": "Breakout",
+     "segment": "Cruiser / Retro",
+     "engine_cc": "1923 cc"
+    },
+    {
+     "name": "Pan America 1250",
+     "segment": "Adventure",
+     "engine_cc": "1252 cc"
+    },
+    {
+     "name": "X440 T",
+     "segment": "Sports / Street",
+     "engine_cc": "440 cc"
+    }
+   ]
+  },
+  {
+   "name": "BMW Motorrad",
+   "models": [
+    {
+     "name": "G 310 R",
+     "segment": "Roadster / Supersport",
+     "engine_cc": "313 cc"
+    },
+    {
+     "name": "F 900 R",
+     "segment": "Roadster / Supersport"
+    },
+    {
+     "name": "S 1000 R",
+     "segment": "Roadster / Supersport",
+     "engine_cc": "999 cc"
+    },
+    {
+     "name": "S 1000 RR",
+     "segment": "Roadster / Supersport"
+    },
+    {
+     "name": "M 1000 RR",
+     "segment": "Roadster / Supersport"
+    },
+    {
+     "name": "G 310 GS",
+     "segment": "Adventure",
+     "engine_cc": "313 cc"
+    },
+    {
+     "name": "F 850 GS",
+     "segment": "Adventure"
+    },
+    {
+     "name": "F 900 GS",
+     "segment": "Adventure",
+     "engine_cc": "895 cc"
+    },
+    {
+     "name": "R 1300 GS",
+     "segment": "Adventure",
+     "engine_cc": "1300 cc"
+    },
+    {
+     "name": "R nineT",
+     "segment": "Cruiser / Heritage"
+    },
+    {
+     "name": "R 18",
+     "segment": "Cruiser / Heritage"
+    },
+    {
+     "name": "CE 04",
+     "segment": "Scooters (Electric)"
+    },
+    {
+     "name": "CE 02",
+     "segment": "Scooters (Electric)"
+    },
+    {
+     "name": "F 850 GS Adventure",
+     "segment": "Adventure",
+     "engine_cc": "853 cc"
+    },
+    {
+     "name": "K 1600",
+     "segment": "Sports / Street",
+     "engine_cc": "1649 cc"
+    },
+    {
+     "name": "K 1600 GTL",
+     "segment": "Sports / Street",
+     "engine_cc": "1649 cc"
+    },
+    {
+     "name": "K 1600 Grand America",
+     "segment": "Sports / Street",
+     "engine_cc": "1649 cc"
+    },
+    {
+     "name": "R 1250 GS",
+     "segment": "Adventure",
+     "engine_cc": "1254 cc"
+    },
+    {
+     "name": "R 1250 RT",
+     "segment": "Sports / Street"
+    },
+    {
+     "name": "R 1300 GS Adventure",
+     "segment": "Adventure",
+     "engine_cc": "1300 cc"
+    }
+   ]
+  },
+  {
+   "name": "Kawasaki",
+   "models": [
+    {
+     "name": "Z650",
+     "segment": "Naked / Street",
+     "engine_cc": "649 cc"
+    },
+    {
+     "name": "Z900",
+     "segment": "Naked / Street",
+     "engine_cc": "948 cc"
+    },
+    {
+     "name": "Z H2",
+     "segment": "Naked / Street",
+     "engine_cc": "998 cc"
+    },
+    {
+     "name": "Ninja 300",
+     "segment": "Supersport"
+    },
+    {
+     "name": "Ninja 400",
+     "segment": "Supersport"
+    },
+    {
+     "name": "Ninja 500",
+     "segment": "Supersport",
+     "engine_cc": "451 cc"
+    },
+    {
+     "name": "Ninja 650",
+     "segment": "Supersport",
+     "engine_cc": "649 cc"
+    },
+    {
+     "name": "Ninja ZX-4R",
+     "segment": "Supersport"
+    },
+    {
+     "name": "Ninja ZX-6R",
+     "segment": "Supersport",
+     "engine_cc": "636 cc"
+    },
+    {
+     "name": "Ninja ZX-10R",
+     "segment": "Supersport",
+     "engine_cc": "998 cc"
+    },
+    {
+     "name": "Ninja H2 SX",
+     "segment": "Supersport"
+    },
+    {
+     "name": "Eliminator 450",
+     "segment": "Cruiser / Retro"
+    },
+    {
+     "name": "Vulcan S",
+     "segment": "Cruiser / Retro"
+    },
+    {
+     "name": "W175",
+     "segment": "Cruiser / Retro",
+     "engine_cc": "177 cc"
+    },
+    {
+     "name": "Z650RS",
+     "segment": "Cruiser / Retro",
+     "engine_cc": "649 cc"
+    },
+    {
+     "name": "Z900RS",
+     "segment": "Cruiser / Retro",
+     "engine_cc": "948 cc"
+    },
+    {
+     "name": "Versys 650",
+     "segment": "Adventure"
+    },
+    {
+     "name": "Versys 1000",
+     "segment": "Adventure"
+    },
+    {
+     "name": "Eliminator",
+     "segment": "Cruiser / Retro",
+     "engine_cc": "451 cc"
+    },
+    {
+     "name": "KLX 110 RL",
+     "segment": "Sports / Street",
+     "engine_cc": "112 cc"
+    },
+    {
+     "name": "KLX 140R F",
+     "segment": "Sports / Street",
+     "engine_cc": "144 cc"
+    },
+    {
+     "name": "KLX 230",
+     "segment": "Sports / Street",
+     "engine_cc": "233 cc"
+    },
+    {
+     "name": "KLX 230R S",
+     "segment": "Sports / Street",
+     "engine_cc": "233 cc"
+    },
+    {
+     "name": "KLX 300 R",
+     "segment": "Sports / Street",
+     "engine_cc": "292 cc"
+    },
+    {
+     "name": "KLX 450R",
+     "segment": "Sports / Street",
+     "engine_cc": "449 cc"
+    },
+    {
+     "name": "KX 112",
+     "segment": "Sports / Street",
+     "engine_cc": "112 cc"
+    },
+    {
+     "name": "KX 250",
+     "segment": "Sports / Street",
+     "engine_cc": "249 cc"
+    },
+    {
+     "name": "KX 450",
+     "segment": "Sports / Street",
+     "engine_cc": "449 cc"
+    },
+    {
+     "name": "KX 65",
+     "segment": "Sports / Street",
+     "engine_cc": "64 cc"
+    },
+    {
+     "name": "KX 85",
+     "segment": "Sports / Street",
+     "engine_cc": "84 cc"
+    },
+    {
+     "name": "Ninja 1100SX",
+     "segment": "Sports / Street",
+     "engine_cc": "1099 cc"
+    },
+    {
+     "name": "Versys 1100",
+     "segment": "Adventure",
+     "engine_cc": "1099 cc"
+    }
+   ]
+  },
+  {
+   "name": "Ola Electric",
+   "models": [
+    {
+     "name": "S1 X",
+     "segment": "Electric"
+    },
+    {
+     "name": "S1 Air",
+     "segment": "Electric"
+    },
+    {
+     "name": "S1 Pro",
+     "segment": "Electric"
+    },
+    {
+     "name": "Roadster",
+     "segment": "Electric"
+    },
+    {
+     "name": "Roadster X",
+     "segment": "Electric"
+    },
+    {
+     "name": "Roadster X Plus",
+     "segment": "Electric"
+    }
+   ]
+  },
+  {
+   "name": "Ather Energy",
+   "models": [
+    {
+     "name": "450S",
+     "segment": "Electric"
+    },
+    {
+     "name": "450X",
+     "segment": "Electric"
+    },
+    {
+     "name": "450 Apex",
+     "segment": "Electric"
+    },
+    {
+     "name": "Rizta",
+     "segment": "Electric"
+    }
+   ]
+  },
+  {
+   "name": "Revolt Motors",
+   "models": [
+    {
+     "name": "RV400",
+     "segment": "Electric"
+    },
+    {
+     "name": "RV400 BRZ",
+     "segment": "Electric"
+    },
+    {
+     "name": "RV1",
+     "segment": "Electric"
+    }
+   ]
+  },
+  {
+   "name": "Tork Motors",
+   "models": [
+    {
+     "name": "Kratos R",
+     "segment": "Electric"
+    }
+   ]
+  },
+  {
+   "name": "Ultraviolette Automotive",
+   "models": [
+    {
+     "name": "F77 Mach 2",
+     "segment": "Electric"
+    },
+    {
+     "name": "F77",
+     "segment": "Electric"
+    },
+    {
+     "name": "F77 SuperStreet",
+     "segment": "Electric"
+    }
+   ]
+  },
+  {
+   "name": "Oben Electric",
+   "models": [
+    {
+     "name": "Rorr",
+     "segment": "Electric"
+    },
+    {
+     "name": "Rorr EVO",
+     "segment": "Electric"
+    },
+    {
+     "name": "Rorr EZ",
+     "segment": "Electric"
+    }
+   ]
+  },
+  {
+   "name": "Matter",
+   "models": [
+    {
+     "name": "Aera",
+     "segment": "Electric"
+    }
+   ]
+  },
+  {
+   "name": "Simple Energy",
+   "models": [
+    {
+     "name": "Simple One",
+     "segment": "Electric"
+    },
+    {
+     "name": "Simple Dot One",
+     "segment": "Electric"
+    }
+   ]
+  },
+  {
+   "name": "Aprilia",
+   "models": [
+    {
+     "name": "Tuono 457",
+     "segment": "Sports / Street",
+     "engine_cc": "457 cc"
+    },
+    {
+     "name": "Tuono 660",
+     "segment": "Sports / Street"
+    }
+   ]
+  },
+  {
+   "name": "Benelli",
+   "models": [
+    {
+     "name": "502 C",
+     "segment": "Sports / Street",
+     "engine_cc": "500 cc"
+    },
+    {
+     "name": "TRK 502",
+     "segment": "Sports / Street",
+     "engine_cc": "500 cc"
+    },
+    {
+     "name": "TRK 502 X",
+     "segment": "Sports / Street",
+     "engine_cc": "500 cc"
+    },
+    {
+     "name": "TRK 552X",
+     "segment": "Sports / Street",
+     "engine_cc": "554 cc"
+    }
+   ]
+  },
+  {
+   "name": "CFMoto",
+   "models": [
+    {
+     "name": "300NK",
+     "segment": "Sports / Street"
+    },
+    {
+     "name": "650GT",
+     "segment": "Sports / Street",
+     "engine_cc": "649.3 cc"
+    },
+    {
+     "name": "650MT",
+     "segment": "Sports / Street",
+     "engine_cc": "649 cc"
+    },
+    {
+     "name": "650NK",
+     "segment": "Sports / Street",
+     "engine_cc": "649.3 cc"
+    }
+   ]
+  },
+  {
+   "name": "Cyborg",
+   "models": [
+    {
+     "name": "Armour",
+     "segment": "Electric"
+    },
+    {
+     "name": "Avant",
+     "segment": "Electric"
+    }
+   ]
+  },
+  {
+   "name": "Ducati",
+   "models": [
+    {
+     "name": "Hypermotard 698 Mono",
+     "segment": "Sports / Street",
+     "engine_cc": "659 cc"
+    },
+    {
+     "name": "Multistrada V2",
+     "segment": "Adventure",
+     "engine_cc": "937 cc"
+    },
+    {
+     "name": "Multistrada V4",
+     "segment": "Adventure",
+     "engine_cc": "1158 cc"
+    },
+    {
+     "name": "Scrambler 1100",
+     "segment": "Adventure",
+     "engine_cc": "1079 cc"
+    },
+    {
+     "name": "Scrambler 800",
+     "segment": "Adventure",
+     "engine_cc": "803 cc"
+    },
+    {
+     "name": "Streetfighter V2",
+     "segment": "Sports / Street",
+     "engine_cc": "955 cc"
+    },
+    {
+     "name": "Streetfighter V4",
+     "segment": "Sports / Street",
+     "engine_cc": "1103 cc"
+    },
+    {
+     "name": "SuperSport 950",
+     "segment": "Commuter",
+     "engine_cc": "937 cc"
+    }
+   ]
+  },
+  {
+   "name": "Indian Motorcycle",
+   "models": [
+    {
+     "name": "Challenger Dark Horse",
+     "segment": "Sports / Street",
+     "engine_cc": "1768 cc"
+    },
+    {
+     "name": "Chief Bobber Dark Horse",
+     "segment": "Cruiser / Retro",
+     "engine_cc": "1890 cc"
+    },
+    {
+     "name": "Chief Dark Horse",
+     "segment": "Cruiser / Retro",
+     "engine_cc": "1890 cc"
+    },
+    {
+     "name": "Chieftain Limited",
+     "segment": "Cruiser / Retro",
+     "engine_cc": "1890 cc"
+    },
+    {
+     "name": "Pursuit Limited",
+     "segment": "Sports / Street",
+     "engine_cc": "1768 cc"
+    },
+    {
+     "name": "Scout",
+     "segment": "Sports / Street"
+    },
+    {
+     "name": "Scout Bobber",
+     "segment": "Cruiser / Retro",
+     "engine_cc": "1133 cc"
+    },
+    {
+     "name": "Scout Rogue",
+     "segment": "Sports / Street"
+    },
+    {
+     "name": "Springfield Dark Horse",
+     "segment": "Sports / Street",
+     "engine_cc": "1890 cc"
+    },
+    {
+     "name": "Super Chief Limited",
+     "segment": "Cruiser / Retro",
+     "engine_cc": "1890 cc"
+    }
+   ]
+  },
+  {
+   "name": "Komaki",
+   "models": [
+    {
+     "name": "Ranger",
+     "segment": "Electric"
+    },
+    {
+     "name": "XGT Classic",
+     "segment": "Electric"
+    }
+   ]
+  },
+  {
+   "name": "Moto Morini",
+   "models": [
+    {
+     "name": "X-Cape 650",
+     "segment": "Sports / Street",
+     "engine_cc": "649 cc"
+    }
+   ]
+  },
+  {
+   "name": "Norton",
+   "models": [
+    {
+     "name": "Manx R",
+     "segment": "Sports / Street"
+    }
+   ]
+  },
+  {
+   "name": "QJ Motor",
+   "models": [
+    {
+     "name": "SRC 250",
+     "segment": "Sports / Street",
+     "engine_cc": "249 cc"
+    },
+    {
+     "name": "SRC 500",
+     "segment": "Sports / Street",
+     "engine_cc": "480 cc"
+    },
+    {
+     "name": "SRK 400",
+     "segment": "Sports / Street",
+     "engine_cc": "400 cc"
+    },
+    {
+     "name": "SRV 300",
+     "segment": "Sports / Street",
+     "engine_cc": "296 cc"
+    }
+   ]
+  },
+  {
+   "name": "AMO Electric",
+   "models": [
+    {
+     "name": "AMO Electric Standard",
+     "segment": "Electric"
+    }
+   ]
+  },
+  {
+   "name": "Ampere Electric",
+   "models": [
+    {
+     "name": "Ampere Electric Standard",
+     "segment": "Electric"
+    }
+   ]
+  },
+  {
+   "name": "Deltic",
+   "models": [
+    {
+     "name": "Deltic Standard",
+     "segment": "Electric"
+    }
+   ]
+  },
+  {
+   "name": "E-Sprinto",
+   "models": [
+    {
+     "name": "E-Sprinto Standard",
+     "segment": "Electric"
+    }
+   ]
+  },
+  {
+   "name": "Hero Electric",
+   "models": [
+    {
+     "name": "Hero Electric Standard",
+     "segment": "Electric"
+    }
+   ]
+  },
+  {
+   "name": "Moto Guzzi",
+   "models": [
+    {
+     "name": "Moto Guzzi Standard",
+     "segment": "Sports / Street"
+    }
+   ]
+  },
+  {
+   "name": "Vespa",
+   "models": [
+    {
+     "name": "Vespa Standard",
+     "segment": "Scooters"
+    }
+   ]
+  },
+  {
+   "name": "Zontes",
+   "models": [
+    {
+     "name": "Zontes Standard",
+     "segment": "Sports / Street"
+    }
+   ]
+  }
+ ],
+ "categories": [
+  {
+   "name": "Tyres, Wheels & Tubes",
+   "groups": [
+    {
+     "name": "Tyre Types",
+     "items": [
+      "Tubeless Tyres",
+      "Tube-Type Tyres",
+      "Radial Tyres",
+      "Bias-Ply Tyres"
+     ]
+    },
+    {
+     "name": "Tread Categories",
+     "items": [
+      "Street/Commuter Tyres",
+      "Sport/Performance Tyres",
+      "Dual-Sport / All-Terrain Tyres",
+      "Off-Road / Knobby Tyres"
+     ]
+    },
+    {
+     "name": "Wheel Components",
+     "items": [
+      "Alloy Wheels",
+      "Spoke Wheels",
+      "Wheel Rims",
+      "Wheel Bearings",
+      "Axle Rods",
+      "Tyre Tubes",
+      "Tubeless Tyre Valves",
+      "Tyre Sealants & Puncture Repair Kits",
+      "Tyre Huggers"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Oils, Lubricants & Fluids",
+   "groups": [
+    {
+     "name": "Engine Oils",
+     "items": [
+      "Mineral Engine Oil",
+      "Semi-Synthetic Engine Oil",
+      "Fully Synthetic Engine Oil (e.g., 10W-30, 10W-40, 15W-50, 20W-40)"
+     ]
+    },
+    {
+     "name": "Transmission & Suspension",
+     "items": [
+      "Gear Oil (for Scooters)",
+      "Fork Oil (Front Suspension Oil)"
+     ]
+    },
+    {
+     "name": "Brake & Cooling Fluids",
+     "items": [
+      "DOT 3 Brake Fluid",
+      "DOT 4 Brake Fluid",
+      "Engine Coolant (Radiator Fluid)"
+     ]
+    },
+    {
+     "name": "Maintenance Sprays & Greases",
+     "items": [
+      "Chain Lube Spray",
+      "Chain Cleaner Spray",
+      "Throttle & Clutch Cable Lube",
+      "Multi-Purpose Grease",
+      "Carburetor/Throttle Body Cleaner",
+      "Rust Remover Spray"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Electronic & Electrical Accessories",
+   "groups": [
+    {
+     "name": "Lighting",
+     "items": [
+      "LED Headlight Bulbs",
+      "Projector Headlamps",
+      "Auxiliary Fog Lights (Aux Lights)",
+      "LED Turn Indicators",
+      "Hazard Flasher Modules",
+      "Tail Lamps & Brake Lights",
+      "Number Plate LED Lights"
+     ]
+    },
+    {
+     "name": "Power & Ignition",
+     "items": [
+      "Dry/AGM & Lithium-Ion Batteries",
+      "Spark Plugs (Standard & Iridium)",
+      "Ignition Coils",
+      "CDI / ECU Units",
+      "Starter Motors",
+      "Voltage Regulator/Rectifier",
+      "Wiring Harnesses",
+      "Fuses & Relays"
+     ]
+    },
+    {
+     "name": "Smart & Utility Electronics",
+     "items": [
+      "USB & Type-C Mobile Chargers",
+      "Waterproof Mobile Holders",
+      "GPS Trackers",
+      "Anti-Theft Alarm Systems",
+      "Digital Speedometers / Gear Position Indicators",
+      "Dual-Tone Horns"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Body Parts & Styling (Fairings & Panels)",
+   "groups": [
+    {
+     "name": "Front & Side Panels",
+     "items": [
+      "Front Mudguards (Fenders)",
+      "Rear Mudguards",
+      "Headlight Visors / Windscreens",
+      "Fuel Tanks",
+      "Tank Pads & Tank Grips",
+      "Side Cowls / Belly Pans",
+      "Full Fairing Kits",
+      "Side Battery Covers",
+      "Tail Panels"
+     ]
+    },
+    {
+     "name": "Seating & Mirrors",
+     "items": [
+      "Rider & Pillion Seats",
+      "Gel Seat Cushions",
+      "Mesh Seat Covers",
+      "Bar-End Mirrors",
+      "Stock Rear-View Mirrors",
+      "Grab Rails",
+      "Saree Guards",
+      "Number Plate Brackets / Tail Tidies"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Protection & Crash Guards",
+   "groups": [
+    {
+     "name": "Engine & Frame Protection",
+     "items": [
+      "Crash Guards / Leg Guards",
+      "Frame Sliders",
+      "Engine Sump Guards / Bash Plates",
+      "Radiator Grills"
+     ]
+    },
+    {
+     "name": "Lever & Fork Protection",
+     "items": [
+      "Handguards / Knuckle Guards",
+      "Lever Guards",
+      "Fork Sliders / Fork Seal Covers",
+      "Exhaust Sliders"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Mechanical & Engine Spare Parts",
+   "groups": [
+    {
+     "name": "Engine Internals",
+     "items": [
+      "Piston & Piston Rings",
+      "Cylinder Kits",
+      "Valves & Rocker Arms",
+      "Timing Chains",
+      "Camshafts",
+      "Crankshafts",
+      "Gaskets & Oil Seals"
+     ]
+    },
+    {
+     "name": "Air & Fuel System",
+     "items": [
+      "Air Filters (Paper, Foam, Performance Cotton)",
+      "Oil Filters",
+      "Fuel Filters",
+      "Fuel Pumps",
+      "Carburetors / Fuel Injectors"
+     ]
+    },
+    {
+     "name": "Drivetrain",
+     "items": [
+      "Chain & Sprocket Kits (Front Sprocket, Rear Sprocket, Drive Chain)",
+      "Clutch Plates",
+      "Pressure Plates",
+      "Clutch Cables",
+      "Throttle Cables",
+      "V-Belts & Roller Weights (for Scooters)"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Braking & Suspension Parts",
+   "groups": [
+    {
+     "name": "Braking System",
+     "items": [
+      "Front & Rear Brake Pads (Organic, Sintered, Ceramic)",
+      "Brake Shoes (Drum Brakes)",
+      "Disc Brake Rotors",
+      "Brake Calipers",
+      "Master Cylinders",
+      "Steel-Braided Brake Lines",
+      "ABS Sensors"
+     ]
+    },
+    {
+     "name": "Suspension System",
+     "items": [
+      "Front Telescopic Forks",
+      "Upside-Down (USD) Forks",
+      "Rear Monoshock Absorbers",
+      "Dual Rear Shock Absorbers",
+      "Fork Oil Seals & Dust Seals",
+      "Swingarm Bushes"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Exhaust & Performance Parts",
+   "groups": [
+    {
+     "name": "Exhaust Systems",
+     "items": [
+      "Full-System Exhausts",
+      "Slip-On Mufflers",
+      "Exhaust Heat Shields",
+      "Exhaust Bend Pipes",
+      "DB Killers (Baffles)"
+     ]
+    },
+    {
+     "name": "Ergonomics & Controls",
+     "items": [
+      "Handlebar Risers",
+      "Clip-On Handlebars",
+      "Fatbars",
+      "Bar-End Weights",
+      "Adjustable Brake & Clutch Levers",
+      "Footpegs & Rearsets",
+      "Handlebar Grips"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Touring & Luggage Accessories",
+   "groups": [
+    {
+     "name": "Luggage Systems",
+     "items": [
+      "Saddlebags",
+      "Top Boxes (Aluminum/ABS)",
+      "Tank Bags (Magnetic/Strap)",
+      "Tail Bags",
+      "Bungee Cords & Cargo Nets"
+     ]
+    },
+    {
+     "name": "Mounts & Racks",
+     "items": [
+      "Saddle Stays",
+      "Top Rack Plates",
+      "Jerry Can Mounts"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Rider Safety Gear & Maintenance Tools",
+   "groups": [
+    {
+     "name": "Riding Gear",
+     "items": [
+      "Full-Face / Modular / Open-Face Helmets",
+      "Riding Jackets (with CE Armor)",
+      "Riding Pants",
+      "Riding Gloves",
+      "Riding Boots",
+      "Knee & Elbow Guards",
+      "Balaclavas",
+      "Rain Suits"
+     ]
+    },
+    {
+     "name": "Care & Tools",
+     "items": [
+      "Paddock Stands",
+      "Bike Covers (Waterproof/Dustproof)",
+      "Microfiber Cloths",
+      "Chain Cleaning Brushes",
+      "Basic Tool Kits",
+      "Portable Tyre Inflators"
+     ]
+    }
+   ]
+  }
+ ]
+}

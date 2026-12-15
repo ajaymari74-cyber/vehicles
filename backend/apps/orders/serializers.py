@@ -76,7 +76,19 @@ class CartAddSerializer(serializers.Serializer):
     quantity = serializers.IntegerField(min_value=1, default=1)
 
 
+def _is_admin_request(context: dict) -> bool:
+    request = context.get("request")
+    user = getattr(request, "user", None)
+    return bool(
+        user
+        and user.is_authenticated
+        and (getattr(user, "role", None) in ("admin", "shopkeeper") or getattr(user, "is_superuser", False))
+    )
+
+
 class OrderItemSerializer(serializers.ModelSerializer):
+    item_profit = serializers.SerializerMethodField()
+
     class Meta:
         model = OrderItem
         fields = [
@@ -86,11 +98,24 @@ class OrderItemSerializer(serializers.ModelSerializer):
             "sku_snapshot",
             "hsn_snapshot",
             "quantity",
+            "cost_price_snapshot",
             "unit_price",
             "gst_rate",
             "tax_amount",
             "line_total",
+            "item_profit",
         ]
+
+    def get_item_profit(self, obj: OrderItem) -> str:
+        profit = (obj.unit_price - obj.cost_price_snapshot) * obj.quantity
+        return str(profit.quantize(Decimal("0.01")))
+
+    def to_representation(self, instance: OrderItem) -> dict:
+        data = super().to_representation(instance)
+        if not _is_admin_request(self.context):
+            data.pop("cost_price_snapshot", None)
+            data.pop("item_profit", None)
+        return data
 
 
 class OrderSerializer(serializers.ModelSerializer):
@@ -105,6 +130,8 @@ class OrderSerializer(serializers.ModelSerializer):
         read_only=True,
         default="pending",
     )
+    order_total_cost = serializers.SerializerMethodField()
+    order_total_profit = serializers.SerializerMethodField()
 
     class Meta:
         model = Order
@@ -129,12 +156,36 @@ class OrderSerializer(serializers.ModelSerializer):
             "sgst_amount",
             "igst_amount",
             "total_amount",
+            "order_total_cost",
+            "order_total_profit",
             "payment_status",
             "notes",
             "items",
             "created_at",
             "updated_at",
         ]
+
+    def get_order_total_cost(self, obj: Order) -> str:
+        total = sum(
+            (item.cost_price_snapshot * item.quantity for item in obj.items.all()),
+            Decimal("0.00"),
+        )
+        return str(total.quantize(Decimal("0.01")))
+
+    def get_order_total_profit(self, obj: Order) -> str:
+        item_profit = sum(
+            ((item.unit_price - item.cost_price_snapshot) * item.quantity for item in obj.items.all()),
+            Decimal("0.00"),
+        )
+        net_profit = item_profit - (obj.discount_amount or Decimal("0.00"))
+        return str(net_profit.quantize(Decimal("0.01")))
+
+    def to_representation(self, instance: Order) -> dict:
+        data = super().to_representation(instance)
+        if not _is_admin_request(self.context):
+            data.pop("order_total_cost", None)
+            data.pop("order_total_profit", None)
+        return data
 
 
 class CheckoutSerializer(serializers.Serializer):

@@ -50,9 +50,23 @@ def set_primary_garage_vehicle(*, user: User, garage_vehicle: GarageVehicle) -> 
     return garage_vehicle
 
 
+def _load_prefetched_cart(cart_id: int) -> Cart:
+    return (
+        Cart.objects.prefetch_related(
+            "items__part__category",
+            "items__part__images",
+            "items__part__variants",
+            "items__part__upcoming_stocks",
+            "items__part__compatible_models__brand",
+            "items__part__compatible_variants__model__brand",
+        )
+        .get(pk=cart_id)
+    )
+
+
 def get_or_create_cart(user: User) -> Cart:
     cart, _ = Cart.objects.get_or_create(user=user)
-    return cart
+    return _load_prefetched_cart(cart.id)
 
 
 def add_or_update_cart_item(*, user: User, part_id: int, quantity: int) -> Cart:
@@ -64,7 +78,7 @@ def add_or_update_cart_item(*, user: User, part_id: int, quantity: int) -> Cart:
     if part.stock < quantity:
         raise ValidationError({"quantity": f"Only {part.stock} units available in stock."})
 
-    cart = get_or_create_cart(user)
+    cart, _ = Cart.objects.get_or_create(user=user)
     item, created = CartItem.objects.get_or_create(
         cart=cart,
         part=part,
@@ -73,7 +87,7 @@ def add_or_update_cart_item(*, user: User, part_id: int, quantity: int) -> Cart:
     if not created:
         item.quantity = quantity
         item.save(update_fields=["quantity"])
-    return cart
+    return _load_prefetched_cart(cart.id)
 
 
 def validate_coupon_for_amount(*, code: str, gross_amount: Decimal) -> tuple[Coupon, Decimal]:
@@ -260,6 +274,7 @@ def _create_order_from_lines(
                 sku_snapshot=part.sku,
                 hsn_snapshot=part.hsn_code,
                 quantity=qty,
+                cost_price_snapshot=part.cost_price,
                 unit_price=part.price,
                 gst_rate=part.gst_rate,
                 tax_amount=entry["tax_amt"],
